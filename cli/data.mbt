@@ -17,7 +17,11 @@ fn detect_format_from_path(path : String) -> String raise CliError {
 ///|
 fn decode_utf8(bytes : Bytes) -> String raise CliError {
   @utf8.decode(bytes) catch {
-    err => raise fail_with("invalid utf-8", cause=err)
+    _ =>
+      raise fail_with(
+        "invalid utf-8",
+        cause=fail_with("stream did not contain valid UTF-8"),
+      )
   }
 }
 

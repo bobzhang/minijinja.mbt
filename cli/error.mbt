@@ -54,7 +54,6 @@ fn describe_error(err : Error) -> (String, Error?) {
     @minijinja.TemplateError(_) as terr =>
       (terr.to_string(), terr.source().map(source => source))
     @os_error.OSError(_) as err => (os_error_message(err), None)
-    @utf8.Malformed(_) => ("stream did not contain valid UTF-8", None)
     other => (other.to_string(), None)
   }
 }
