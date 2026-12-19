@@ -6,17 +6,17 @@ let state_id_counter : Ref[Int32] = { val: 0, }
 ///
 /// A read only reference is passed to filter functions and similar objects
 /// to allow limited interfacing with the engine.
-pub struct State {
-  priv mut ctx : Context
-  priv mut current_block : String?
-  priv mut auto_escape : AutoEscape
-  priv mut instructions : Instructions
-  priv temps : Map[String, Value]
-  priv mut blocks : Map[String, BlockStack]
-  priv mut loaded_templates : Set[String]
-  priv id : Int32
-  priv fuel_tracker : FuelTracker?
-  priv extensions : Map[Int32, () -> Unit]
+struct State {
+  mut ctx : Context
+  mut current_block : String?
+  mut auto_escape : AutoEscape
+  mut instructions : Instructions
+  temps : Map[String, Value]
+  mut blocks : Map[String, BlockStack]
+  mut loaded_templates : Set[String]
+  id : Int32
+  fuel_tracker : FuelTracker?
+  extensions : Map[Int32, () -> Unit]
 }
 
 ///|
@@ -435,9 +435,9 @@ let extension_key_counter : Ref[Int32] = { val: 0, }
 ///   )
 /// }
 /// ```
-pub struct ExtensionKey[T] {
-  priv id : Int32
-  priv mut slot : T?
+struct ExtensionKey[T] {
+  id : Int32
+  mut slot : T?
 }
 
 ///|

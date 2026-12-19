@@ -28,6 +28,7 @@ jobs:
       - name: moon fmt
         run: moon fmt --check
       - name: moon info (public API is up to date)
+        if: matrix.moonbit == 'pre-release'
         run: |
           moon info --target native
           git diff --exit-code -- '*.mbti'

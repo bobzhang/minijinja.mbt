@@ -3,12 +3,12 @@
 ///
 /// Captures nest: `begin_capture` starts a new capture (or a discarding
 /// capture) and `end_capture` returns what was captured as a value.
-pub struct Output {
-  priv target : StringBuilder
+struct Output {
+  target : StringBuilder
   /// An optional sink that receives the (non captured) output instead of
   /// `target` when rendering in streaming mode.
-  priv sink : ((StringView) -> Unit raise)?
-  priv capture_stack : Array[StringBuilder?]
+  sink : ((StringView) -> Unit raise)?
+  capture_stack : Array[StringBuilder?]
 }
 
 ///|

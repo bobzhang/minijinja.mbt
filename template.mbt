@@ -39,9 +39,9 @@ fn CompiledTemplate::new(
 /// With the [`Environment::get_template`] method that is looked up and
 /// returned in form of this handle.  Such a template can be rendered with
 /// [`Template::render`].
-pub struct Template {
-  priv env : Environment
-  priv compiled : CompiledTemplate
+struct Template {
+  env : Environment
+  compiled : CompiledTemplate
 }
 
 ///|
@@ -162,9 +162,9 @@ pub struct Captured {
 /// An expression is created via the [`Environment::compile_expression`]
 /// method.  It provides a method to evaluate the expression and return the
 /// result as value object.
-pub struct Expression {
-  priv env : Environment
-  priv instructions : Instructions
+struct Expression {
+  env : Environment
+  instructions : Instructions
 }
 
 ///|
