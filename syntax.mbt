@@ -5,16 +5,16 @@
 /// setting different delimiters.  The end markers can be shared, but the
 /// start markers need to be distinct.  It would thus not be valid to
 /// configure `{{` to be the marker for both variables and blocks.
-pub struct SyntaxConfig {
-  priv block_start : String
-  priv block_end : String
-  priv variable_start : String
-  priv variable_end : String
-  priv comment_start : String
-  priv comment_end : String
-  priv line_statement_prefix : String
-  priv line_comment_prefix : String
-  priv is_default : Bool
+struct SyntaxConfig {
+  block_start : String
+  block_end : String
+  variable_start : String
+  variable_end : String
+  comment_start : String
+  comment_end : String
+  line_statement_prefix : String
+  line_comment_prefix : String
+  is_default : Bool
 }
 
 ///|
@@ -145,7 +145,7 @@ pub fn SyntaxConfig::line_comment_prefix(self : SyntaxConfig) -> String? {
 
 ///|
 /// Internal config struct to control whitespace in the engine.
-struct WhitespaceConfig {
+priv struct WhitespaceConfig {
   keep_trailing_newline : Bool
   lstrip_blocks : Bool
   trim_blocks : Bool

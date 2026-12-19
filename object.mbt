@@ -162,9 +162,9 @@ priv enum ObjectImpl {
 ///|
 /// A type erased object.  Values hold objects through this handle which
 /// carries a stable identity.
-pub struct DynObject {
-  priv id : Int32
-  priv inner : ObjectImpl
+struct DynObject {
+  id : Int32
+  inner : ObjectImpl
 }
 
 ///|

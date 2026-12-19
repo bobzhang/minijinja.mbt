@@ -11,9 +11,9 @@ fn unexpected_kwargs() -> TemplateError {
 /// individual arguments with [`Kwargs::get`] (or the typed getters) and
 /// finally call [`Kwargs::assert_all_used`] so that unknown keyword
 /// arguments are reported.
-pub struct Kwargs {
-  priv values : Map[Value, Value]
-  priv used : Set[String]
+struct Kwargs {
+  values : Map[Value, Value]
+  used : Set[String]
 }
 
 ///|
@@ -274,9 +274,9 @@ fn value_to_string(v : Value) -> String raise TemplateError {
 
 ///|
 /// A string coerced from a value together with its safety provenance.
-pub struct StringInput {
-  priv value : String
-  priv safe : Bool
+struct StringInput {
+  value : String
+  safe : Bool
 }
 
 ///|
@@ -336,11 +336,11 @@ pub fn StringInput::preserve_safety(
 /// `TooManyArguments` in [`Args::finish`], optional arguments treat
 /// `undefined` and `none` as missing, and keyword arguments (if accepted)
 /// have to be extracted first with [`Args::kwargs`].
-pub struct Args {
-  priv state : State
-  priv values : Array[Value]
-  priv mut end : Int32
-  priv mut idx : Int32
+struct Args {
+  state : State
+  values : Array[Value]
+  mut end : Int32
+  mut idx : Int32
 }
 
 ///|

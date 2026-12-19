@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/minijinja/internal/rfmt"
 
 // Values
@@ -21,27 +21,19 @@ pub fn write_str_debug(StringBuilder, StringView) -> Unit
 // Errors
 
 // Types and methods
-pub struct DebugList {
-  // private fields
-}
+type DebugList
 pub fn DebugList::entry(Self, (Formatter) -> Unit) -> Self
 pub fn DebugList::finish(Self) -> Unit
 
-pub struct DebugMap {
-  // private fields
-}
+type DebugMap
 pub fn DebugMap::entry(Self, (Formatter) -> Unit, (Formatter) -> Unit) -> Self
 pub fn DebugMap::finish(Self) -> Unit
 
-pub struct DebugStruct {
-  // private fields
-}
+type DebugStruct
 pub fn DebugStruct::field(Self, String, (Formatter) -> Unit) -> Self
 pub fn DebugStruct::finish(Self) -> Unit
 
-pub struct DebugTuple {
-  // private fields
-}
+type DebugTuple
 pub fn DebugTuple::field(Self, (Formatter) -> Unit) -> Self
 pub fn DebugTuple::finish(Self) -> Unit
 

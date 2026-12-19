@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/minijinja"
 
 import {
@@ -49,9 +49,7 @@ pub impl Show for TemplateError
 pub impl @debug.Debug for TemplateError
 
 // Types and methods
-pub struct Args {
-  // private fields
-}
+type Args
 pub fn Args::bool(Self) -> Bool raise TemplateError
 pub fn Args::f64(Self) -> Double raise TemplateError
 pub fn Args::finish(Self) -> Unit raise TemplateError
@@ -91,9 +89,7 @@ pub struct Captured {
   state : State
 }
 
-pub struct DynObject {
-  // private fields
-}
+type DynObject
 pub fn DynObject::call(Self, State, Array[Value]) -> Value raise TemplateError
 pub fn DynObject::call_method(Self, State, String, Array[Value]) -> Value raise TemplateError
 pub fn DynObject::enumerate(Self) -> Enumerator
@@ -116,9 +112,7 @@ pub(all) enum Enumerator {
   Values(Array[Value])
 }
 
-pub struct Environment {
-  // private fields
-}
+type Environment
 pub fn Environment::add_filter(Self, String, (State, Array[Value]) -> Value raise TemplateError) -> Unit
 pub fn Environment::add_function(Self, String, (State, Array[Value]) -> Value raise TemplateError) -> Unit
 pub fn Environment::add_global(Self, String, Value) -> Unit
@@ -195,15 +189,11 @@ pub fn ErrorKind::description(Self) -> String
 pub fn ErrorKind::name(Self) -> String
 pub impl Show for ErrorKind
 
-pub struct Expression {
-  // private fields
-}
+type Expression
 pub fn Expression::eval(Self, Value) -> Value raise TemplateError
 pub fn Expression::undeclared_variables(Self, nested? : Bool) -> Array[String]
 
-pub struct ExtensionKey[T] {
-  // private fields
-}
+type ExtensionKey[T]
 pub fn[T] ExtensionKey::new() -> Self[T]
 
 #derive(Eq)
@@ -212,9 +202,7 @@ pub(all) enum FormatStyle {
   StrFormat
 }
 
-pub struct Kwargs {
-  // private fields
-}
+type Kwargs
 pub fn Kwargs::args(Self) -> Array[String]
 pub fn Kwargs::assert_all_used(Self) -> Unit raise TemplateError
 pub fn Kwargs::from_pairs(Array[(String, Value)]) -> Self
@@ -237,9 +225,7 @@ pub(all) enum ObjectRepr {
   Iterable
 }
 
-pub struct Output {
-  // private fields
-}
+type Output
 pub fn Output::write_char(Self, Char) -> Unit raise TemplateError
 pub fn Output::write_str(Self, StringView) -> Unit raise TemplateError
 
@@ -257,9 +243,7 @@ pub fn Span::to_string(Self) -> String
 pub impl Default for Span
 pub impl Show for Span
 
-pub struct State {
-  // private fields
-}
+type State
 pub fn State::apply_filter(Self, String, Array[Value]) -> Value raise TemplateError
 pub fn State::auto_escape(Self) -> AutoEscape
 pub fn State::call_macro(Self, String, Array[Value]) -> String raise TemplateError
@@ -282,18 +266,14 @@ pub fn[T] State::set_extension(Self, ExtensionKey[T], T) -> Unit
 pub fn State::set_temp(Self, String, Value) -> Value?
 pub fn State::undefined_behavior(Self) -> UndefinedBehavior
 
-pub struct StringInput {
-  // private fields
-}
+type StringInput
 pub fn StringInput::as_str(Self) -> String
 pub fn StringInput::format(Self, State) -> String raise TemplateError
 pub fn StringInput::is_safe(Self) -> Bool
 pub fn StringInput::new(State, Value) -> Self raise TemplateError
 pub fn StringInput::preserve_safety(Self, String) -> Value
 
-pub struct SyntaxConfig {
-  // private fields
-}
+type SyntaxConfig
 pub fn SyntaxConfig::block_delimiters(Self) -> (String, String)
 pub fn SyntaxConfig::comment_delimiters(Self) -> (String, String)
 pub fn SyntaxConfig::default() -> Self
@@ -302,9 +282,7 @@ pub fn SyntaxConfig::line_statement_prefix(Self) -> String?
 pub fn SyntaxConfig::new(block_delimiters? : (String, String), variable_delimiters? : (String, String), comment_delimiters? : (String, String), line_statement_prefix? : String, line_comment_prefix? : String) -> Self raise TemplateError
 pub fn SyntaxConfig::variable_delimiters(Self) -> (String, String)
 
-pub struct Template {
-  // private fields
-}
+type Template
 pub fn Template::debug_instructions(Self) -> Array[(String, Array[String])]
 pub fn Template::name(Self) -> String
 pub fn Template::new_state(Self) -> State
@@ -404,8 +382,6 @@ pub(all) enum ValueKind {
 }
 pub fn ValueKind::to_string(Self) -> String
 pub impl Show for ValueKind
-
-type WhitespaceConfig
 
 // Type aliases
 pub type FormatterFunc = (Output, State, Value) -> Unit raise TemplateError

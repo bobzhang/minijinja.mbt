@@ -78,9 +78,9 @@ fn Formatter::padded(self : Formatter, f : () -> Unit) -> Unit {
 
 ///|
 /// Port of `Formatter::debug_struct`.
-pub struct DebugStruct {
-  priv fmt : Formatter
-  priv mut has_fields : Bool
+struct DebugStruct {
+  fmt : Formatter
+  mut has_fields : Bool
 }
 
 ///|
@@ -125,10 +125,10 @@ pub fn DebugStruct::finish(self : DebugStruct) -> Unit {
 
 ///|
 /// Port of `Formatter::debug_tuple`.
-pub struct DebugTuple {
-  priv fmt : Formatter
-  priv mut fields : Int32
-  priv empty_name : Bool
+struct DebugTuple {
+  fmt : Formatter
+  mut fields : Int32
+  empty_name : Bool
 }
 
 ///|
@@ -171,10 +171,10 @@ pub fn DebugTuple::finish(self : DebugTuple) -> Unit {
 
 ///|
 /// Port of `Formatter::debug_list` (also used for sets with other braces).
-pub struct DebugList {
-  priv fmt : Formatter
-  priv mut has_fields : Bool
-  priv close : String
+struct DebugList {
+  fmt : Formatter
+  mut has_fields : Bool
+  close : String
 }
 
 ///|
@@ -220,9 +220,9 @@ pub fn DebugList::finish(self : DebugList) -> Unit {
 
 ///|
 /// Port of `Formatter::debug_map`.
-pub struct DebugMap {
-  priv fmt : Formatter
-  priv mut has_fields : Bool
+struct DebugMap {
+  fmt : Formatter
+  mut has_fields : Bool
 }
 
 ///|

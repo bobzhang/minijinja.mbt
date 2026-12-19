@@ -24,26 +24,26 @@ pub type NativeFunction = (State, Array[Value]) -> Value raise TemplateError
 ///   defaults.  It will contain all built-in filters, tests and globals as
 ///   well as a callback for auto escaping based on file extension.
 /// * [`Environment::empty`] creates a completely blank environment.
-pub struct Environment {
-  priv templates : Map[String, CompiledTemplate]
-  priv mut loader : ((String) -> String? raise TemplateError)?
+struct Environment {
+  templates : Map[String, CompiledTemplate]
+  mut loader : ((String) -> String? raise TemplateError)?
   // the builtin maps are shared between environments until modified
   // (copy-on-write, like `Arc::make_mut` upstream)
-  priv mut filters : Map[String, Value]
-  priv mut tests : Map[String, Value]
-  priv mut globals : Map[String, Value]
-  priv mut maps_shared : Bool
-  priv mut path_join_callback : ((String, String) -> String)?
-  priv mut unknown_method_callback : ((State, Value, String, Array[Value]) -> Value raise TemplateError)?
-  priv mut undefined_behavior : UndefinedBehavior
-  priv mut formatter : FormatterFunc
-  priv mut formatter_is_default : Bool
-  priv mut debug : Bool
-  priv mut fuel : Int64?
-  priv mut recursion_limit : Int32
-  priv mut syntax_config : SyntaxConfig
-  priv mut ws_config : WhitespaceConfig
-  priv mut auto_escape_callback : (String) -> AutoEscape
+  mut filters : Map[String, Value]
+  mut tests : Map[String, Value]
+  mut globals : Map[String, Value]
+  mut maps_shared : Bool
+  mut path_join_callback : ((String, String) -> String)?
+  mut unknown_method_callback : ((State, Value, String, Array[Value]) -> Value raise TemplateError)?
+  mut undefined_behavior : UndefinedBehavior
+  mut formatter : FormatterFunc
+  mut formatter_is_default : Bool
+  mut debug : Bool
+  mut fuel : Int64?
+  mut recursion_limit : Int32
+  mut syntax_config : SyntaxConfig
+  mut ws_config : WhitespaceConfig
+  mut auto_escape_callback : (String) -> AutoEscape
 }
 
 ///|
