@@ -38,7 +38,7 @@ test "str debug" {
 ///|
 test "pretty debug builders" {
   fn render(alternate : Bool) -> String {
-    let f = @rfmt.Formatter::new(alternate~)
+    let f = @rfmt.Formatter(alternate~)
     f
     .debug_struct("Error")
     .field("kind", f => f.write_str("SyntaxError"))

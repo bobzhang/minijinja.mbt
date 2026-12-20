@@ -2,10 +2,10 @@
 
 ///|
 test "basics" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   // Rust: fn test(_: &State, a: u32, b: u32) -> bool { assert_eq!(a, 23); a == b }
   env.add_test("test", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let x = a.usize()
     let y = a.usize()
     a.finish()
@@ -28,9 +28,9 @@ test "basics" {
 
 ///|
 test "dotted_test_name" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_test("foo.bar.baz", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.i32()
     a.finish()
     @minijinja.Value::from_bool(value == 42)

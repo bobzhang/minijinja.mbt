@@ -1,6 +1,6 @@
 ///|
 fn micro(b : @bench.T, name : String, src : String) -> Unit raise {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(name, src)
   let tmpl = env.get_template(name)
   b.bench(name~, () => {
@@ -26,8 +26,8 @@ test "micro" (b : @bench.T) {
 
 ///|
 test "micro: env and parse" (b : @bench.T) {
-  b.bench(name="env_new", () => b.keep(@minijinja.Environment::new()))
-  let env = @minijinja.Environment::new()
+  b.bench(name="env_new", () => b.keep(@minijinja.Environment()))
+  let env = @minijinja.Environment()
   b.bench(name="compile_only", () => {
     env.add_template("all_elements.html", all_elements_src) catch {
       _ => abort("failed")

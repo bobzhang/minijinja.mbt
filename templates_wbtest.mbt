@@ -55,10 +55,10 @@ fn apply_template_settings(
   let ls = get_str("line_statement_prefix").unwrap_or("")
   let lc = get_str("line_comment_prefix").unwrap_or("")
   let syntax = if markers.is_undefined() {
-    SyntaxConfig::new(line_statement_prefix=ls, line_comment_prefix=lc)
+    SyntaxConfig(line_statement_prefix=ls, line_comment_prefix=lc)
   } else {
     let m = markers.try_iter().map(x => x.to_string()).to_array()
-    SyntaxConfig::new(
+    SyntaxConfig(
       block_delimiters=(m[0], m[1]),
       variable_delimiters=(m[2], m[3]),
       comment_delimiters=(m[4], m[5]),
@@ -90,14 +90,12 @@ async test "template snapshots" {
     contents,
   ) => {
     let (header, content) = split_fixture(contents)
-    let env = Environment::new()
+    let env = Environment()
     env.add_global(
       "get_args",
       Value::from_function(
         "test_templates::test_vm::{{closure}}::{{closure}}",
-        (state, args) => {
-          Value::from_array(Args::new(state, args).rest_with_kwargs())
-        },
+        (state, args) => Value::from_array(Args(state, args).rest_with_kwargs()),
       ),
     )
     let ctx = Value::from_json_str(header, sort_keys=true)
@@ -138,7 +136,7 @@ async test "block fragment snapshots" {
     "test_templates__vm_block_fragments@",
     (name, contents) => {
       let (header, content) = split_fixture(contents)
-      let env = Environment::new()
+      let env = Environment()
       let ctx = Value::from_json_str(header, sort_keys=true)
       for item in refs {
         env.add_template(item.0, item.1)

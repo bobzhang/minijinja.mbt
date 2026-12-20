@@ -2,7 +2,7 @@
 
 ///|
 test "fuel: basic" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   assert_eq(env.fuel(), None)
   env.set_fuel(Some(100L))
   assert_eq(env.fuel(), Some(100L))
@@ -33,7 +33,7 @@ test "fuel: basic" {
 
 ///|
 test "fuel: macro fuel" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_fuel(Some(100L))
   env.add_template(
     "test",

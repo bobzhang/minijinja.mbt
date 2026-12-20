@@ -9,7 +9,7 @@ priv struct CompiledTemplate {
 }
 
 ///|
-fn CompiledTemplate::new(
+fn CompiledTemplate::CompiledTemplate(
   name : String,
   source : String,
   syntax_config : SyntaxConfig,
@@ -19,7 +19,7 @@ fn CompiledTemplate::new(
   let ast = parse(source, name, syntax_config, ws_config) catch {
     err => raise attach_basic_debug_info(err, source)
   }
-  let g = CodeGenerator::new(name, source)
+  let g = CodeGenerator(name, source)
   g.compile_stmt(ast)
   let buffer_size_hint = g.buffer_size_hint()
   let (instructions, blocks) = g.finish()
@@ -67,7 +67,7 @@ pub fn Template::render(
   ctx : Value,
 ) -> String raise TemplateError {
   let buf = StringBuilder(capacity=self.compiled.buffer_size_hint)
-  self.eval(ctx, Output::new(buf)) |> ignore
+  self.eval(ctx, Output(buf)) |> ignore
   buf.to_string()
 }
 
@@ -79,7 +79,7 @@ pub fn Template::render_captured(
   ctx : Value,
 ) -> Captured raise TemplateError {
   let buf = StringBuilder(capacity=self.compiled.buffer_size_hint)
-  let (_, state) = self.eval(ctx, Output::new(buf))
+  let (_, state) = self.eval(ctx, Output(buf))
   { output: buf.to_string(), state, }
 }
 
@@ -139,8 +139,8 @@ pub fn Template::undeclared_variables(
 ///|
 /// Creates an empty [`State`] for this template.
 pub fn Template::new_state(self : Template) -> State {
-  State::new(
-    Context::new(self.env),
+  State(
+    Context(self.env),
     self.compiled.initial_auto_escape,
     self.compiled.instructions,
     prepare_blocks(self.compiled.blocks),
@@ -172,7 +172,7 @@ struct Expression {
 ///
 /// ```mbt check
 /// test {
-///   let env = @minijinja.Environment::new()
+///   let env = @minijinja.Environment()
 ///   let expr = env.compile_expression("number < 42")
 ///   let ctx = @minijinja.Value::from_pairs([
 ///     ("number", @minijinja.Value::from_int(23)),

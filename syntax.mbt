@@ -39,7 +39,7 @@ pub fn SyntaxConfig::default() -> SyntaxConfig {
 /// Delimiters are given as `(start, end)` pairs.  Line statement and line
 /// comment prefixes are disabled unless given.  Raises `InvalidDelimiter` if
 /// the start delimiters are not distinct.
-pub fn SyntaxConfig::new(
+pub fn SyntaxConfig::SyntaxConfig(
   block_delimiters~ : (String, String) = ("{%", "%}"),
   variable_delimiters~ : (String, String) = ("{{", "}}"),
   comment_delimiters~ : (String, String) = ("{#", "#}"),

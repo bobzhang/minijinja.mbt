@@ -171,7 +171,7 @@ struct DynObject {
 let object_id_counter : Ref[Int32] = { val: 0, }
 
 ///|
-fn DynObject::new(inner : ObjectImpl) -> DynObject {
+fn DynObject::DynObject(inner : ObjectImpl) -> DynObject {
   object_id_counter.val += 1
   { id: object_id_counter.val, inner, }
 }
@@ -413,7 +413,7 @@ fn DynObject::render(self : DynObject, f : @rfmt.Formatter) -> Unit {
         }
         // like upstream's `write!(f, "{value:?}")`: the elements are never
         // pretty printed, even under `{:#?}`
-        let plain = @rfmt.Formatter::new()
+        let plain = @rfmt.Formatter()
         value.fmt_debug(plain)
         f.write_str(plain.to_string())
       }
@@ -572,7 +572,7 @@ fn make_merge_seq(values : Array[Value], repr : ObjectRepr) -> Value {
       _ => total_len = None
     }
   }
-  Value::Object(DynObject::new(MergeSeq({ values, total_len, repr, depth, })))
+  Value::Object(DynObject(MergeSeq({ values, total_len, repr, depth, })))
 }
 
 ///|

@@ -28,7 +28,7 @@ priv struct FileLoader {
 }
 
 ///|
-fn FileLoader::new(
+fn FileLoader::FileLoader(
   config : Config,
   template_name : String,
   template_source : String?,

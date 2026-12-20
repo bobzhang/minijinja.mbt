@@ -32,7 +32,7 @@ test "debug_ast" {
 
 ///|
 test "debug_instructions" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let tmpl = env.template_from_named_str(
     "t.j2", "{% block b %}B{% endblock %}{% block a %}{{ x }}{% endblock %}",
   )

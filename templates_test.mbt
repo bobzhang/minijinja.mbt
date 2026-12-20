@@ -23,7 +23,7 @@ fn render(
   source : String,
   pairs : Array[(String, @minijinja.Value)],
 ) -> String raise @minijinja.TemplateError {
-  @minijinja.Environment::new().render_str(source, ctx(pairs))
+  @minijinja.Environment().render_str(source, ctx(pairs))
 }
 
 ///|
@@ -35,9 +35,9 @@ fn sorted(xs : Array[String]) -> Array[String] {
 
 ///|
 test "templates: custom filter" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("test", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.string()
     a.finish()
     tstr("[\{value}]")
@@ -87,9 +87,9 @@ test "templates: chained comparisons" {
     ]),
     "False",
   )
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("inc", (state, args) => {
-    @minijinja.Args::new(state, args).finish()
+    @minijinja.Args(state, args).finish()
     let old = state
       .get_temp("chained_comparison_counter")
       .unwrap_or(@minijinja.Value::from_int64(0L))
@@ -217,7 +217,7 @@ test "templates: urlencode with struct" {
 
 ///|
 test "templates: single" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("simple", "Hello {{ name }}!")
   let tmpl = env.get_template("simple")
   let rv = tmpl.render(ctx([("name", tstr("Peter"))]))
@@ -226,7 +226,7 @@ test "templates: single" {
 
 ///|
 test "templates: values scientific notation" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("sci1", "VALUE = {{ value or -12.4E-4 }}")
   let tmpl = env.get_template("sci1")
   let rv = tmpl.render(
@@ -249,7 +249,7 @@ test "templates: values scientific notation" {
 
 ///|
 test "templates: auto escaping" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("index.html", "{{ var }}")
   env.add_template("index.js", "{{ var }}")
   env.add_template("index.txt", "{{ var }}")
@@ -315,7 +315,7 @@ fn bad_value() -> @minijinja.Value {
 ///|
 test "templates: flattening" {
   // Upstream: #[should_panic = "can only flatten structs and maps"]
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let err = try env.render_str("{{ debug() }}", bad_value()) catch {
     err => err
   } noraise {
@@ -330,7 +330,7 @@ test "templates: flattening" {
 ///|
 test "templates: flattening sub item good" {
   let ctx = ctx([("bad", bad_value()), ("good", tstr("good"))])
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
 
   // we are not touching a bad value, so we are good
   let rv = env.render_str("{{ good }}", ctx)
@@ -341,7 +341,7 @@ test "templates: flattening sub item good" {
 test "templates: flattening sub item bad lookup" {
   // Upstream: #[should_panic = "can only flatten structs and maps"]
   let ctx = ctx([("bad", bad_value()), ("good", tstr("good"))])
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
 
   // resolving an invalid value will fail
   let err = try env.render_str("{{ bad }}", ctx) catch {
@@ -358,7 +358,7 @@ test "templates: flattening sub item bad lookup" {
 ///|
 test "templates: flattening sub item bad attr" {
   let ctx = ctx([("good", ctx([("bad", bad_value())]))])
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
 
   // resolving an invalid value will fail, even in an attribute lookup
   let err = try env.render_str("{% if good.bad %}...{% endif %}", ctx) catch {
@@ -376,7 +376,7 @@ test "templates: flattening sub item bad attr" {
 ///|
 test "templates: flattening sub item shielded print" {
   let ctx = ctx([("good", ctx([("bad", bad_value())]))])
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
 
   // this on the other hand is okay
   let value = env.render_str("{{ good }}", ctx)
@@ -387,9 +387,9 @@ test "templates: flattening sub item shielded print" {
 
 ///|
 test "templates: custom syntax" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_syntax(
-    @minijinja.SyntaxConfig::new(
+    @minijinja.SyntaxConfig(
       block_delimiters=("{", "}"),
       variable_delimiters=("${", "}"),
       comment_delimiters=("{*", "*}"),
@@ -407,7 +407,7 @@ test "templates: custom syntax" {
 ///|
 test "templates: undeclared variables" {
   // Rust returns a `HashSet`; the arrays are compared sorted.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "demo",
     (
@@ -428,7 +428,7 @@ test "templates: undeclared variables" {
 ///|
 test "templates: undeclared variables bug" {
   // see https://github.com/mitsuhiko/minijinja/issues/484
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "demo",
     (
@@ -448,7 +448,7 @@ test "templates: undeclared variables bug" {
 ///|
 test "templates: undeclared variables macro bug" {
   // https://github.com/mitsuhiko/minijinja/issues/712
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "demo",
     (
@@ -470,7 +470,7 @@ test "templates: undeclared variables macro bug" {
 
 ///|
 test "templates: block fragments" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "demo", "I am outside the fragment{% block foo %}foo{% endblock %}So am I!",
   )
@@ -485,7 +485,7 @@ test "templates: block fragments" {
 
 ///|
 test "templates: state" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "foo.html",
     (
@@ -519,7 +519,7 @@ test "templates: loop locals do not persist between iterations" {
 ///|
 test "templates: render captured state" {
   // The `fuel` feature is not ported; its assertions are dropped.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let tmpl = env.template_from_str(
     "{% for x in range(3) %}Hello {{ name }}!\n{% endfor %}{% set x = 1 %}",
   )
@@ -530,7 +530,7 @@ test "templates: render captured state" {
 
 ///|
 test "templates: render captured" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let rendered = env
     .template_from_str(
       "{% set foo = 42 %}{% macro bar() %}x{{ foo }}{% endmacro %}",
@@ -551,7 +551,7 @@ test "templates: render captured to" {
   // There is no `render_captured_to` (no `io::Write` outputs in MoonBit);
   // `render_captured` collects the output into `Captured::output` instead
   // of writing it to a separate sink.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let tmpl = env.template_from_str(
     "{% set foo = 42 %}{% macro bar() %}x{% endmacro %}root",
   )
@@ -570,7 +570,7 @@ test "templates: render captured to" {
 test "templates: primitive rendering" {
   assert_eq(render("{{ none }}|{{ true }}|{{ false }}", []), "None|True|False")
   assert_eq(render("{{ [none, true, false] }}", []), "[None, True, False]")
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_auto_escape_callback(_ => Html)
   assert_eq(
     env.render_str("{{ none }}|{{ true }}|{{ false }}", ctx([])),
@@ -581,7 +581,7 @@ test "templates: primitive rendering" {
 ///|
 fn const_function(rv : @minijinja.Value) -> @minijinja.Value {
   @minijinja.Value::from_function("f", (state, args) => {
-    @minijinja.Args::new(state, args).finish()
+    @minijinja.Args(state, args).finish()
     rv
   })
 }
@@ -627,7 +627,7 @@ test "templates: invalid value iteration" {
   // checks the partial output "[0][1][2][3]".  MoonBit has no streaming
   // output, so a failed render yields no partial output; only the error is
   // checked.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let t = env.template_from_str(
     "{% for item in iter %}[{{ item }}]{% endfor %}",
   )
@@ -646,7 +646,7 @@ test "templates: invalid value iteration" {
 
 ///|
 test "templates: multiple extended includes in loop" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("dummy.txt", "{% block blk %}{% endblock %}")
   env.add_template(
     "include.txt", "{% extends 'dummy.txt' %}{% block blk %}{{ item }}{% endblock %}",
@@ -661,7 +661,7 @@ test "templates: multiple extended includes in loop" {
 ///|
 test "templates: filter caching" {
   // See https://github.com/mitsuhiko/minijinja/issues/551
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("parent.txt", "{{ 'Hello Foo' | lower }}")
   env.add_template(
     "child.txt", "{% extends 'parent.txt' %}{% set dummy = 'a' | upper %}",
@@ -673,7 +673,7 @@ test "templates: filter caching" {
 ///|
 test "templates: test caching" {
   // See https://github.com/mitsuhiko/minijinja/issues/551
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("parent.txt", "{{ 42 is odd }}")
   env.add_template(
     "child.txt", "{% extends 'parent.txt' %}{% set dummy = 23 is even %}",

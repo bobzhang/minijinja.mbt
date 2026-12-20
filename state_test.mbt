@@ -28,7 +28,7 @@ fn state_get_counter(state : @minijinja.State, key : String) -> Int32? {
 
 ///|
 test "state: lookup_global" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("lookup_global", (state, _args) => {
     state.lookup("the_global").unwrap_or(@minijinja.Value::undefined())
   })
@@ -39,7 +39,7 @@ test "state: lookup_global" {
 
 ///|
 test "state: temps" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("inc", (state, _args) => {
     let old = state
       .get_temp("my_counter")
@@ -59,7 +59,7 @@ test "state: temps" {
 ///|
 test "state: extensions" {
   // `assert_send::<State>()` has no MoonBit equivalent and is dropped.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("inc", (state, _args) => {
     @minijinja.Value::from_int(state_inc_counter(state, "Counter"))
   })
@@ -90,7 +90,7 @@ test "state: extensions" {
 
 ///|
 test "state: formatter_can_modify_state" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_formatter((out, state, value) => {
     state_inc_counter(state, "FormatCount") |> ignore
     // `minijinja::escape_formatter` is not public; this template has no
@@ -112,7 +112,7 @@ test "state: formatter_can_modify_state" {
 
 ///|
 test "state: render_block_restores_state_after_error" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("fail_after_first", (state, _args) => {
     let calls = state_inc_counter(state, "Calls")
     if calls == 1 {
@@ -141,7 +141,7 @@ test "state: render_block_restores_state_after_error" {
 
 ///|
 test "state: render_block_restores_auto_escape_after_error" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_auto_escape_callback(_ => @minijinja.AutoEscape::Html)
   env.add_function("fail_after_first", (state, _args) => {
     let calls = state_inc_counter(state, "Calls")
@@ -177,7 +177,7 @@ test "state: render_block_restores_auto_escape_after_error" {
 
 ///|
 test "state: render_block_restores_state_after_setup_error" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_recursion_limit(0)
   env.add_global("global", @minijinja.Value::from_int(42))
   let tmpl = env.template_from_str("{% block test %}unreachable{% endblock %}")
@@ -196,7 +196,7 @@ test "state: render_block_restores_state_after_setup_error" {
 
 ///|
 test "state: include_restores_state_after_setup_error" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_recursion_limit(2)
   env.add_function("include_after_first", (state, _args) => {
     let calls = state_inc_counter(state, "Calls")
@@ -223,7 +223,7 @@ test "state: include_restores_state_after_setup_error" {
 
 ///|
 test "state: super_restores_state_after_setup_error" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_recursion_limit(2)
   env.add_function("super_on_second", (state, _args) => {
     let calls = state_inc_counter(state, "Calls")
@@ -249,7 +249,7 @@ test "state: super_restores_state_after_setup_error" {
 
 ///|
 test "state: known_variables" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_global("foo", @minijinja.Value::from_int(42))
   let state = env.empty_state()
   let vars = state.known_variables()

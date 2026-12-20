@@ -3,14 +3,14 @@
 
 ///|
 fn fv(val : @minijinja.Value, spec : String) -> String raise {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let expr = env.compile_expression("'%\{spec}' | format(val)")
   expr.eval(@minijinja.Value::from_pairs([("val", val)])).to_string()
 }
 
 ///|
 fn ee(expr : String) -> String raise {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env
   .compile_expression(expr)
   .eval(@minijinja.Value::from_pairs([]))
@@ -19,7 +19,7 @@ fn ee(expr : String) -> String raise {
 
 ///|
 fn eerr(expr : String) -> String raise {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let e = env.compile_expression(expr)
   try e.eval(@minijinja.Value::from_pairs([])) catch {
     err => return err.to_string()

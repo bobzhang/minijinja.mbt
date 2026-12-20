@@ -1,6 +1,6 @@
 ///|
 test "render_to streams output" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "t", "{% for x in [1, 2, 3] %}{{ x }}{% endfor %}{% block b %}[{{ 42 }}]{% endblock %}",
   )
@@ -17,7 +17,7 @@ test "render_to streams output" {
 
 ///|
 test "render_to write failure" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("t", "hello")
   let tmpl = env.get_template("t")
   try tmpl.render_to(@minijinja.Value::none(), _ => fail("disk full")) catch {

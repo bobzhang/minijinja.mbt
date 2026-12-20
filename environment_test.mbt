@@ -2,7 +2,7 @@
 
 ///|
 test "environment: basic" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("test", "{% for x in seq %}[{{ x }}]{% endfor %}")
   let t = env.get_template("test")
   let ctx = @minijinja.Value::from_pairs([
@@ -17,7 +17,7 @@ test "environment: basic" {
 
 ///|
 test "environment: expression" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let expr = env.compile_expression("foo + bar")
   let ctx = @minijinja.Value::from_pairs([
     ("foo", @minijinja.Value::from_int(42)),
@@ -30,7 +30,7 @@ test "environment: expression" {
 test "environment: expression_owned" {
   // MoonBit strings are always owned; `compile_expression_owned` maps to
   // `compile_expression`.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let expr = env.compile_expression("foo + bar".to_string())
   let ctx = @minijinja.Value::from_pairs([
     ("foo", @minijinja.Value::from_int(42)),
@@ -41,7 +41,7 @@ test "environment: expression_owned" {
 
 ///|
 test "environment: trailing_garbage_rejected" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let is_err = try {
     env.compile_expression("42 blahadsf") |> ignore
     false
@@ -53,7 +53,7 @@ test "environment: trailing_garbage_rejected" {
 
 ///|
 test "environment: int_method_call_compiles" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let expr = env.compile_expression("42.blahadsf()")
   let is_err = try {
     expr.eval(@minijinja.Value::none()) |> ignore
@@ -66,7 +66,7 @@ test "environment: int_method_call_compiles" {
 
 ///|
 test "environment: expression_lifetimes" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let s = ""
   env.add_template("test", s)
   let x = "1 + 1"
@@ -77,7 +77,7 @@ test "environment: expression_lifetimes" {
 ///|
 test "environment: expression_undeclared_variables" {
   // Rust returns a HashSet; compare sorted arrays instead.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let expr = env.compile_expression("[foo, bar.baz]")
   let undeclared = expr.undeclared_variables(nested=false)
   undeclared.sort_by(String::lexical_compare)
@@ -93,7 +93,7 @@ test "environment: expression_undeclared_variables" {
 
 ///|
 test "environment: clone" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("test", "a")
   let env2 = env.clone()
   assert_eq(env2.get_template("test").render(@minijinja.Value::none()), "a")
@@ -104,7 +104,7 @@ test "environment: clone" {
 
 ///|
 test "environment: globals" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_global("a", @minijinja.Value::from_int(42))
   env.add_template("test", "{{ a }}")
   let tmpl = env.get_template("test")
@@ -116,7 +116,7 @@ test "environment: globals" {
 
 ///|
 test "environment: template_removal" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("test", "{{ a }}")
   env.remove_template("test")
   let is_err = try {
@@ -130,7 +130,7 @@ test "environment: template_removal" {
 
 ///|
 test "environment: path_join" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("x/a/foo.txt", "{% include '../b/bar.txt' %}")
   env.add_template("x/b/bar.txt", "bar.txt")
   env.set_path_join_callback((name, parent) => {
@@ -151,7 +151,7 @@ test "environment: path_join" {
 
 ///|
 test "environment: keep_trailing_newlines" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("foo.txt", "blub\r\n")
   assert_eq(env.render_str("blub\r\n", @minijinja.Value::none()), "blub")
   env.set_keep_trailing_newline(true)
@@ -169,10 +169,10 @@ test "environment: keep_trailing_newlines" {
 
 ///|
 test "environment: unknown_method_callback" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_unknown_method_callback((state, value, method_name, args) => {
     if value.kind() == @minijinja.ValueKind::Map && method_name == "items" {
-      @minijinja.Args::new(state, args).finish()
+      @minijinja.Args(state, args).finish()
       state.set_temp("unknown_method_called", @minijinja.Value::from_bool(true))
       |> ignore
       // `minijinja::filters::items` is not public; go through the filter.
@@ -211,7 +211,7 @@ test "environment: unknown_method_callback" {
 test "environment: iter" {
   // `Environment::templates()` is not available; iterate over
   // `template_names()` and fetch each template instead.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("hello", "Hello {{ name }}!")
   env.add_template("goodbye", "Goodbye {{ name }}!")
   let ctx = @minijinja.Value::from_pairs([
@@ -227,12 +227,12 @@ test "environment: iter" {
 
 ///|
 test "environment: clone does not share later modifications" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let env2 = env.clone()
   env.add_global("x", @minijinja.Value::from_int(1))
   env2.add_global("x", @minijinja.Value::from_int(2))
   let none = @minijinja.Value::none()
   assert_eq(env.render_str("{{ x }}", none), "1")
   assert_eq(env2.render_str("{{ x }}", none), "2")
-  assert_eq(@minijinja.Environment::new().render_str("{{ x }}", none), "")
+  assert_eq(@minijinja.Environment().render_str("{{ x }}", none), "")
 }

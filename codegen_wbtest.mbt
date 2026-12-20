@@ -2,7 +2,7 @@
 #cfg(any(target="native", target="wasm"))
 fn finish_debug(c : CodeGenerator) -> String {
   let (instructions, blocks) = c.finish()
-  let f = @rfmt.Formatter::new(alternate=true)
+  let f = @rfmt.Formatter(alternate=true)
   f
   .debug_tuple("")
   .field(f => instructions.fmt_debug(f))
@@ -30,7 +30,7 @@ async fn assert_compiler_snapshot(name : String, actual : String) -> Unit {
 ///|
 #cfg(any(target="native", target="wasm"))
 async test "compiler: for loop" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(Lookup("items")) |> ignore
   c.start_for_loop(true, false)
   c.add(Emit) |> ignore
@@ -42,7 +42,7 @@ async test "compiler: for loop" {
 ///|
 #cfg(any(target="native", target="wasm"))
 async test "compiler: if branches" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(Lookup("false")) |> ignore
   c.start_if()
   c.add(EmitRaw("nope1")) |> ignore
@@ -60,7 +60,7 @@ async test "compiler: if branches" {
 ///|
 #cfg(any(target="native", target="wasm"))
 async test "compiler: bool ops" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.start_sc_bool()
   c.add(Lookup("first")) |> ignore
   c.sc_bool(true)
@@ -74,7 +74,7 @@ async test "compiler: bool ops" {
 ///|
 #cfg(any(target="native", target="wasm"))
 async test "compiler: const" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(LoadConst(Value::from_string("a"))) |> ignore
   c.add(LoadConst(Value::from_int(42))) |> ignore
   c.add(StringConcat) |> ignore
@@ -83,7 +83,7 @@ async test "compiler: const" {
 
 ///|
 test "compiler: referenced names on empty instructions" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   let (instructions, _) = c.finish()
   assert_true(instructions.get_referenced_names(0).is_empty())
 }

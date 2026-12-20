@@ -84,7 +84,7 @@ priv struct BlockStack {
 }
 
 ///|
-fn BlockStack::new(instructions : Instructions) -> BlockStack {
+fn BlockStack::BlockStack(instructions : Instructions) -> BlockStack {
   { instructions: [instructions], depth: 0, }
 }
 
@@ -114,7 +114,7 @@ fn prepare_blocks(
 ) -> Map[String, BlockStack] {
   let rv : Map[String, BlockStack] = Map([])
   for name, instr in blocks {
-    rv[name] = BlockStack::new(instr)
+    rv[name] = BlockStack(instr)
   }
   rv
 }
@@ -127,7 +127,7 @@ priv enum BlockState {
 }
 
 ///|
-fn State::new(
+fn State::State(
   ctx : Context,
   auto_escape : AutoEscape,
   instructions : Instructions,
@@ -282,7 +282,7 @@ pub fn State::render_block(
   block : String,
 ) -> String raise TemplateError {
   let buf = StringBuilder()
-  call_block(block, self, Output::new(buf)) |> ignore
+  call_block(block, self, Output(buf)) |> ignore
   buf.to_string()
 }
 
@@ -348,7 +348,7 @@ pub fn State::perform_test(
 /// Formats a value to a string using the formatter on the environment.
 pub fn State::format(self : State, value : Value) -> String raise TemplateError {
   let buf = StringBuilder()
-  self.env().format(value, self, Output::new(buf))
+  self.env().format(value, self, Output(buf))
   buf.to_string()
 }
 
@@ -415,8 +415,8 @@ let extension_key_counter : Ref[Int32] = { val: 0, }
 ///
 /// ```mbt check
 /// test {
-///   let counter : @minijinja.ExtensionKey[Ref[Int32]] = @minijinja.ExtensionKey::new()
-///   let env = @minijinja.Environment::new()
+///   let counter : @minijinja.ExtensionKey[Ref[Int32]] = @minijinja.ExtensionKey()
+///   let env = @minijinja.Environment()
 ///   env.add_function("count", (state, _args) => {
 ///     let c = state.get_or_insert_extension(counter, () => { val: 0, })
 ///     c.val += 1
@@ -442,7 +442,7 @@ struct ExtensionKey[T] {
 
 ///|
 /// Creates a new, unique extension key.
-pub fn[T] ExtensionKey::new() -> ExtensionKey[T] {
+pub fn[T] ExtensionKey::ExtensionKey() -> ExtensionKey[T] {
   extension_key_counter.val += 1
   { id: extension_key_counter.val, slot: None, }
 }

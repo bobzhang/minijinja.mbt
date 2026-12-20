@@ -4,7 +4,7 @@ fn dt_render(
   source : String,
   name~ : String = "t.txt",
 ) -> String raise @minijinja.TemplateError {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(name, source)
   let ctx = @minijinja.Value::from_pairs([
     ("big", @minijinja.Value::from_json_str("9223372036854775807")),
@@ -117,7 +117,7 @@ test "difftest: zip over non-iterables has unknown length" {
 
 ///|
 test "difftest: usize arguments are 64 bit" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_undefined_behavior(Strict)
   // the count converts fine, the undefined value fails first like upstream
   inspect(

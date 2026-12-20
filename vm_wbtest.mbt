@@ -9,10 +9,10 @@ fn simple_eval(
   instructions : Instructions,
   ctx : Value,
 ) -> String raise TemplateError {
-  let env = Environment::new()
+  let env = Environment()
   let empty_blocks : Map[String, Instructions] = Map([])
   let rv = StringBuilder()
-  let output = Output::new(rv)
+  let output = Output(rv)
   vm_eval(env, instructions, ctx, empty_blocks, output, NoEscape) |> ignore
   rv.to_string()
 }
@@ -22,7 +22,7 @@ test "vm: loop" {
   let ctx = Value::from_pairs([
     ("items", Value::from_array(Array::makei(9, i => Value::from_int(i + 1)))),
   ])
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(Lookup("items")) |> ignore
   c.start_for_loop(false, false)
   c.add(Emit) |> ignore
@@ -37,7 +37,7 @@ test "vm: if" {
   for item in [(true, "true"), (false, "false")] {
     let (val, expectation) = item
     let ctx = Value::from_pairs([("cond", Value::from_bool(val))])
-    let c = CodeGenerator::new("<unknown>", "")
+    let c = CodeGenerator("<unknown>", "")
     c.add(Lookup("cond")) |> ignore
     c.start_if()
     c.add(EmitRaw("true")) |> ignore
@@ -55,7 +55,7 @@ test "vm: if branches" {
     ("false", Value::from_bool(false)),
     ("nil", Value::none()),
   ])
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(Lookup("false")) |> ignore
   c.start_if()
   c.add(EmitRaw("nope1")) |> ignore
@@ -79,7 +79,7 @@ test "vm: basic" {
     ("a", Value::from_int(42)),
     ("b", Value::from_int(23)),
   ])
-  let i = Instructions::new("", "")
+  let i = Instructions("", "")
   i.add(EmitRaw("Hello ")) |> ignore
   i.add(Lookup("user")) |> ignore
   i.add(GetAttr("name")) |> ignore
@@ -95,7 +95,7 @@ test "vm: basic" {
 
 ///|
 test "vm: error info" {
-  let c = CodeGenerator::new("hello.html", "")
+  let c = CodeGenerator("hello.html", "")
   c.set_line(1)
   c.add(EmitRaw("<h1>Hello</h1>\n")) |> ignore
   c.set_line(2)
@@ -122,7 +122,7 @@ fn run_binop_instr(
   op : Instruction,
   file~ : String = "<unknown>",
 ) -> String raise TemplateError {
-  let c = CodeGenerator::new(file, "")
+  let c = CodeGenerator(file, "")
   c.add(LoadConst(lhs)) |> ignore
   c.add(LoadConst(rhs)) |> ignore
   c.add(op) |> ignore
@@ -222,13 +222,13 @@ test "vm: op gte" {
 
 ///|
 test "vm: op not" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(LoadConst(Value::from_int(0))) |> ignore
   c.add(Not) |> ignore
   c.add(Emit) |> ignore
   let output = simple_eval(c.finish().0, Value::none())
   assert_eq(output, "True")
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(LoadConst(Value::from_bool(true))) |> ignore
   c.add(Not) |> ignore
   c.add(Emit) |> ignore
@@ -238,7 +238,7 @@ test "vm: op not" {
 
 ///|
 test "vm: string concat" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(LoadConst(Value::from_string("foo"))) |> ignore
   c.add(LoadConst(Value::from_int(42))) |> ignore
   c.add(StringConcat) |> ignore
@@ -249,7 +249,7 @@ test "vm: string concat" {
 
 ///|
 test "vm: unpacking" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(
     LoadConst(
       Value::from_array([Value::from_string("bar"), Value::from_string("foo")]),
@@ -265,11 +265,11 @@ test "vm: unpacking" {
 
 ///|
 test "vm: call object" {
-  let c = CodeGenerator::new("<unknown>", "")
+  let c = CodeGenerator("<unknown>", "")
   c.add(
     LoadConst(
       Value::from_function("f", (state, args) => {
-        let a = Args::new(state, args)
+        let a = Args(state, args)
         let v = a.i64()
         a.finish()
         Value::from_int64(42L + v)
@@ -289,7 +289,7 @@ test "vm: deep recursion" {
   // Upstream is gated on the `stacker` feature (stack growth) and uses a
   // limit of 10000.  Without `stacker` the recursion limit is capped at 500
   // (as in Rust), so the depth is scaled down to fit under that cap.
-  let env = Environment::new()
+  let env = Environment()
   let limit = 70
   env.set_recursion_limit(limit * 7)
   let tmpl = env.template_from_str(

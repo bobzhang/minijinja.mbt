@@ -19,7 +19,7 @@ priv struct Frame {
 }
 
 ///|
-fn Frame::new(ctx : Value) -> Frame {
+fn Frame::Frame(ctx : Value) -> Frame {
   {
     locals: Map([]),
     ctx,
@@ -31,7 +31,7 @@ fn Frame::new(ctx : Value) -> Frame {
 
 ///|
 fn Frame::default() -> Frame {
-  Frame::new(Value::undefined())
+  Frame(Value::undefined())
 }
 
 ///|
@@ -40,7 +40,7 @@ priv struct Stack {
 }
 
 ///|
-fn Stack::new() -> Stack {
+fn Stack::Stack() -> Stack {
   { values: [], }
 }
 
@@ -107,7 +107,7 @@ priv struct Context {
 }
 
 ///|
-fn Context::new(env : Environment) -> Context {
+fn Context::Context(env : Environment) -> Context {
   {
     env,
     stack: [],
@@ -118,7 +118,7 @@ fn Context::new(env : Environment) -> Context {
 
 ///|
 fn Context::new_with_frame(env : Environment, frame : Frame) -> Context {
-  let rv = Context::new(env)
+  let rv = Context(env)
   rv.stack.push(frame)
   rv
 }

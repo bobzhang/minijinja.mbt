@@ -54,7 +54,7 @@ fn render_ours(c : Case) -> Outcome {
 
 ///|
 fn render_ours_inner(c : Case) -> Outcome {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_undefined_behavior(
     match c.undefined {
       "strict" => Strict

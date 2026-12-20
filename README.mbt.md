@@ -17,7 +17,7 @@ The library is pure MoonBit and works on all backends (`native`, `wasm`,
 ```mbt check
 ///|
 test "hello world" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("hello.txt", "Hello {{ name }}!")
   let tmpl = env.get_template("hello.txt")
   let ctx = @minijinja.Value::from_pairs([
@@ -32,7 +32,7 @@ test "hello world" {
 ```mbt check
 ///|
 test "inheritance" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "layout.html", "<title>{% block title %}{% endblock %}</title>{% block body %}{% endblock %}",
   )
@@ -74,9 +74,9 @@ keyword arguments):
 ```mbt check
 ///|
 test "custom filter" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("repeat", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let kwargs = a.kwargs()
     let value = a.string()
     let times = a.opt_usize().unwrap_or(2)
@@ -102,9 +102,9 @@ for every type implementing `FromValue` (`Bool`, `Int`, `Int64`, `Double`,
 ```mbt check
 ///|
 test "typed arguments" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("clamp", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value : Int32 = a.next()
     let lo : Int32 = a.next()
     let hi : Int32? = a.next()
@@ -139,7 +139,7 @@ blocks or call macros:
 ```mbt check
 ///|
 test "loader and blocks" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let sources = {
     "macros.txt": "{% macro hello(name) %}Hello {{ name }}!{% endmacro %}",
     "page.txt": "{% from 'macros.txt' import hello %}{% block title %}{{ hello(who) }}{% endblock %}",
@@ -187,7 +187,7 @@ impl @minijinja.Object for Point with fn enumerate(_self) {
 
 ///|
 test "objects" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let ctx = @minijinja.Value::from_pairs([
     ("p", @minijinja.Value::from_object(Point::{ x: 1, y: 2, })),
   ])
@@ -203,7 +203,7 @@ test "objects" {
 ```mbt check
 ///|
 test "expressions" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let expr = env.compile_expression("number < 42 and name is defined")
   let ctx = @minijinja.Value::from_pairs([
     ("number", @minijinja.Value::from_int(23)),
@@ -222,7 +222,7 @@ template source and the referenced variables:
 ```mbt check
 ///|
 test "errors" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("bad.txt", "{{ [1, 2] + 23 }}")
   let tmpl = env.get_template("bad.txt")
   try tmpl.render(@minijinja.Value::none()) catch {

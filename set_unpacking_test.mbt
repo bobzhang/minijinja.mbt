@@ -2,7 +2,7 @@
 
 ///|
 test "set_unpacking: set_single_var" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = env.render_str(
     "{%- set x = 42 -%}x={{ x }}",
     @minijinja.Value::from_pairs([]),
@@ -12,7 +12,7 @@ test "set_unpacking: set_single_var" {
 
 ///|
 test "set_unpacking: set_tuple_parens" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = env.render_str(
     "{%- set (a, b) = (1, 2) -%}a={{ a }}, b={{ b }}",
     @minijinja.Value::from_pairs([]),
@@ -22,7 +22,7 @@ test "set_unpacking: set_tuple_parens" {
 
 ///|
 test "set_unpacking: set_unpacked_no_parens" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = env.render_str(
     (
       #|{%- set a, b, c, d = '', '', true, "default" -%}values: a={{ a }}, b={{ b }}, c={{ c }}, d={{ d }}

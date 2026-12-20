@@ -80,18 +80,18 @@ test "macros: context merge custom" {
 
 ///|
 test "macros: render" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let rv = env.render_str(
     "Hello {{ name }}!",
     @minijinja.Value::from_pairs([("name", mstr("World"))]),
   )
   assert_eq(rv, "Hello World!")
-  let rv = @minijinja.Environment::new().render_str(
+  let rv = @minijinja.Environment().render_str(
     "Hello {{ name }}!",
     @minijinja.Value::from_pairs([("name", mstr("World"))]),
   )
   assert_eq(rv, "Hello World!")
-  let rv = @minijinja.Environment::new().render_str(
+  let rv = @minijinja.Environment().render_str(
     "Hello World!",
     @minijinja.Value::from_pairs([]),
   )
@@ -103,7 +103,7 @@ test "macros: args" {
   // `args!` builds a `&[Value]`; in MoonBit argument lists are plain arrays
   // and kwargs are a trailing `Kwargs::to_value()`.  The `type_name_of_val`
   // assertions have no MoonBit equivalent and are dropped.
-  let state = @minijinja.Environment::new().empty_state()
+  let state = @minijinja.Environment().empty_state()
   let args : Array[@minijinja.Value] = []
   assert_eq(args.length(), 0)
   let args = [mval(1), mval(2)]
@@ -116,7 +116,7 @@ test "macros: args" {
   ]
   assert_eq(args[0], mval(1))
   assert_eq(args[1], mval(2))
-  let kwargs = @minijinja.Args::new(state, [args[2]]).kwargs()
+  let kwargs = @minijinja.Args(state, [args[2]]).kwargs()
   assert_eq(kwargs.get_int("foo"), Some(42L))
   assert_eq(kwargs.get_int("bar"), Some(23L))
   assert_true(args[2].is_kwargs())
@@ -124,7 +124,7 @@ test "macros: args" {
 
 ///|
 test "macros: macro passing" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let tmpl = env.template_from_str("{% macro m(a) %}{{ a }}{% endmacro %}")
   let rendered = tmpl.render_captured(@minijinja.Value::none())
   let m = rendered.state.lookup("m").unwrap()
@@ -161,7 +161,7 @@ test "macros: no leak" {
   let ctx = @minijinja.Value::from_pairs([
     ("x", @minijinja.Value::from_object(LeakX::{ })),
   ])
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("x", "{% macro meh() %}{{ x }}{{ meh }}{% endmacro %}")
   let rv = env.render_str(
     (
@@ -189,7 +189,7 @@ test "macros: no leak" {
 ///|
 test "macros: nested macro bug" {
   // https://github.com/mitsuhiko/minijinja/issues/434
-  let rv = @minijinja.Environment::new().render_str(
+  let rv = @minijinja.Environment().render_str(
     (
       #|
       #|    {% set a = 42 %}
@@ -211,7 +211,7 @@ test "macros: nested macro bug" {
 
 ///|
 test "macros: nested macro can escape invocation" {
-  let rv = @minijinja.Environment::new().render_str(
+  let rv = @minijinja.Environment().render_str(
     (
       #|
       #|        {%- set first = namespace() -%}
@@ -232,16 +232,16 @@ test "macros: nested macro can escape invocation" {
 
 ///|
 test "macros: nested macro can escape into state" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("stash", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.value()
     a.finish()
     state.set_temp("macro", value) |> ignore
     mstr("")
   })
   env.add_function("call_stashed", (state, args) => {
-    @minijinja.Args::new(state, args).finish()
+    @minijinja.Args(state, args).finish()
     let value = state.get_temp("macro").unwrap()
     value.call(state, [])
   })
@@ -264,9 +264,9 @@ test "macros: nested macro can escape into state" {
 ///|
 test "macros: escaped macro survives failed invocation" {
   // `State::get_or_insert_extension` is replaced by a state temp.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("stash", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.value()
     a.finish()
     state.set_temp("macro", value) |> ignore
@@ -309,7 +309,7 @@ test "macros: escaped macro survives failed invocation" {
 ///|
 test "macros: caller bug" {
   // https://github.com/mitsuhiko/minijinja/issues/434
-  let rv = @minijinja.Environment::new().render_str(
+  let rv = @minijinja.Environment().render_str(
     (
       #|
       #|    {% set a = 42 %}
@@ -339,10 +339,10 @@ test "macros: unenclosed resolve" {
   // no other modifications.  Normally the call block can only
   // see what it encloses explicitly, but since it does not
   // refer to anything here it in fact has an empty closure.
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_global("ctx_global", mstr("ctx global"))
   env.add_function("resolve", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let name = a.str()
     a.finish()
     state.lookup(name).unwrap_or(@minijinja.Value::undefined())
@@ -366,9 +366,9 @@ test "macros: unenclosed resolve" {
 
 ///|
 test "macros: macro state sees enclosed variables" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("is_known", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let name = a.str()
     a.finish()
     @minijinja.Value::from_bool(
@@ -384,9 +384,9 @@ test "macros: macro state sees enclosed variables" {
 
 ///|
 test "macros: macro callbacks can render blocks" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("render_block", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let name = a.str()
     a.finish()
     mstr(state.render_block(name))
@@ -400,7 +400,7 @@ test "macros: macro callbacks can render blocks" {
 
 ///|
 test "macros: macro debug includes enclosed variables" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let rv = env.render_str(
     "{% set captured = 'needle' %}{% macro test() %}{{ captured }}|{{ debug() }}{% endmacro %}{{ test() }}",
     @minijinja.Value::none(),
@@ -439,7 +439,7 @@ impl @minijinja.Object for StateProbe with fn call(self, state, _args) {
 
 ///|
 test "macros: macro reuses mutable state" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_global(
     "probe",
     @minijinja.Value::from_object(StateProbe::{ seen: Ref(None), }),

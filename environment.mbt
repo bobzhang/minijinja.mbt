@@ -61,7 +61,7 @@ fn default_formatter(
 /// This environment does not yet contain any templates but it will have all
 /// the default filters, tests and globals loaded.  If you do not want any
 /// default configuration you can use [`Environment::empty`].
-pub fn Environment::new() -> Environment {
+pub fn Environment::Environment() -> Environment {
   let env = Environment::empty()
   env.auto_escape_callback = default_auto_escape_callback
   env.filters = builtin_filters
@@ -117,7 +117,7 @@ fn Environment::compile(
   name : String,
   source : String,
 ) -> CompiledTemplate raise TemplateError {
-  CompiledTemplate::new(
+  CompiledTemplate(
     name,
     source,
     self.syntax_config,
@@ -286,7 +286,7 @@ pub fn Environment::render_named_str(
 ///
 /// ```mbt check
 /// test {
-///   let env = @minijinja.Environment::new()
+///   let env = @minijinja.Environment()
 ///   let ctx = @minijinja.Value::from_pairs([
 ///     ("name", @minijinja.Value::from_string("World")),
 ///   ])
@@ -426,7 +426,7 @@ pub fn Environment::compile_expression(
   let ast = parse_expr(expr) catch {
     err => raise attach_basic_debug_info(err, expr)
   }
-  let g = CodeGenerator::new("<expression>", expr)
+  let g = CodeGenerator("<expression>", expr)
   g.compile_expr(ast)
   { env: self, instructions: g.finish().0, }
 }
@@ -523,12 +523,7 @@ pub fn Environment::clone(self : Environment) -> Environment {
 ///|
 /// Returns an empty [`State`] for testing purposes and similar.
 pub fn Environment::empty_state(self : Environment) -> State {
-  State::new(
-    Context::new(self),
-    NoEscape,
-    Instructions::new("<unknown>", ""),
-    Map([]),
-  )
+  State(Context(self), NoEscape, Instructions("<unknown>", ""), Map([]))
 }
 
 ///|

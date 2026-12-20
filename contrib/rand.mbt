@@ -15,7 +15,7 @@ priv struct XorShiftRng {
 }
 
 ///|
-fn XorShiftRng::new(seed : UInt64?) -> XorShiftRng {
+fn XorShiftRng::XorShiftRng(seed : UInt64?) -> XorShiftRng {
   { seed: seed.unwrap_or_else(entropy_seed), }
 }
 
@@ -33,7 +33,7 @@ fn XorShiftRng::for_state(state : @minijinja.State) -> XorShiftRng {
         Some(v) => v.as_uint64()
         None => None
       }
-      let rng = XorShiftRng::new(seed)
+      let rng = XorShiftRng(seed)
       rng.store(state)
       rng
     }

@@ -33,7 +33,7 @@ priv struct Config {
 }
 
 ///|
-fn Config::new() -> Config {
+fn Config::Config() -> Config {
   {
     format: "auto",
     autoescape: "auto",
@@ -282,7 +282,7 @@ fn sorted_map_value(m : Map[String, @minijinja.Value]) -> @minijinja.Value {
 ///|
 fn Config::make_syntax(self : Config) -> @minijinja.SyntaxConfig raise CliError {
   let s = self.syntax
-  @minijinja.SyntaxConfig::new(
+  @minijinja.SyntaxConfig(
     block_delimiters=(s.block_start, s.block_end),
     variable_delimiters=(s.variable_start, s.variable_end),
     comment_delimiters=(s.comment_start, s.comment_end),

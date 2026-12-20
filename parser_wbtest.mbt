@@ -6,7 +6,7 @@ async test "parser snapshots" {
     "testdata/parser-inputs",
     "test_parser__parser@",
     (name, contents) => {
-      let f = @rfmt.Formatter::new(alternate=true)
+      let f = @rfmt.Formatter(alternate=true)
       let result = try
         parse(
           contents,

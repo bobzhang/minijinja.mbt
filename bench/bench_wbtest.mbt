@@ -3,12 +3,12 @@
 
 ///|
 fn create_real_env() -> @minijinja.Environment raise {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("footer.html", footer_src)
   env.add_template("all_elements.html", all_elements_src)
   env.add_template("map_items.jinja", map_items_src)
   env.add_filter("asset_url", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let v = a.string()
     a.finish()
     @minijinja.Value::from_string(v)
@@ -56,7 +56,7 @@ fn render_ctx() -> @minijinja.Value {
 ///|
 test "bench: parse and compile" (b : @bench.T) {
   b.bench(name="compile", () => {
-    let env = @minijinja.Environment::new()
+    let env = @minijinja.Environment()
     env.add_template("all_elements.html", all_elements_src) catch {
       _ => abort("failed")
     }
@@ -95,7 +95,7 @@ test "bench: loop map items" (b : @bench.T) {
 
 ///|
 test "bench: tuple ops" (b : @bench.T) {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template(
     "tuple_ops", "{% for i in range(200) %}{% set pair = (i, i + 1) %}{{ pair[0] }}{% endfor %}",
   )

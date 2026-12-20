@@ -281,7 +281,7 @@ struct StringInput {
 
 ///|
 /// Coerces a value into a string while retaining its safety provenance.
-pub fn StringInput::new(
+pub fn StringInput::StringInput(
   state : State,
   value : Value,
 ) -> StringInput raise TemplateError {
@@ -345,7 +345,7 @@ struct Args {
 
 ///|
 /// Creates an argument cursor.
-pub fn Args::new(state : State, values : Array[Value]) -> Args {
+pub fn Args::Args(state : State, values : Array[Value]) -> Args {
   { state, values, end: values.length(), idx: 0, }
 }
 

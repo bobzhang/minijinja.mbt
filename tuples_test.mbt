@@ -2,15 +2,12 @@
 
 ///|
 fn tt_render(source : String) -> String raise {
-  @minijinja.Environment::new().render_str(
-    source,
-    @minijinja.Value::from_pairs([]),
-  )
+  @minijinja.Environment().render_str(source, @minijinja.Value::from_pairs([]))
 }
 
 ///|
 test "tuples: tuple_literals" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let empty = @minijinja.Value::from_pairs([])
   assert_eq(env.render_str("{{ () }}", empty), "()")
   assert_eq(env.render_str("{{ (1,) }}", empty), "(1,)")
@@ -59,7 +56,7 @@ test "tuples: python_compatible_collection_rendering" {
 
 ///|
 test "tuples: tuple_sequence_behavior" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   assert_eq(
     env.render_str(
       "{{ value.0 }}|{{ value[-1] }}|{% for item in value %}{{ item }}{% endfor %}",
