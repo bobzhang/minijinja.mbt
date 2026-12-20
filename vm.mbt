@@ -49,8 +49,8 @@ fn vm_eval(
   out : Output,
   auto_escape : AutoEscape,
 ) -> (Value?, State) raise TemplateError {
-  let state = State::new(
-    Context::new_with_frame(env, Frame::new(root.validate())),
+  let state = State(
+    Context::new_with_frame(env, Frame(root.validate())),
     auto_escape,
     instructions,
     prepare_blocks(blocks),
@@ -71,7 +71,7 @@ fn eval_macro(
   args : Array[Value],
 ) -> Value? raise TemplateError {
   let context_base = state.ctx.clone_base()
-  let ctx = Context::new_with_frame(state.env(), Frame::new(context_base))
+  let ctx = Context::new_with_frame(state.env(), Frame(context_base))
   ctx.push_frame({ ..Frame::default(), closure_context: closure, })
   if caller is Some(caller) {
     ctx.store("caller", caller)
@@ -94,7 +94,7 @@ fn eval_macro(
 
 ///|
 fn eval_state(state : State, out : Output) -> Value? raise TemplateError {
-  do_eval(state, out, Stack::new(), 0)
+  do_eval(state, out, Stack(), 0)
 }
 
 ///|
@@ -665,7 +665,7 @@ fn do_eval(
         GetClosure => {
           stack.push(
             match state.ctx.closure() {
-              Some(closure) => Object(DynObject::new(ClosureRef(closure)))
+              Some(closure) => Object(DynObject(ClosureRef(closure)))
               None => Value::undefined()
             },
           )
@@ -972,7 +972,7 @@ fn push_loop(
   state.ctx.push_frame({
     ..Frame::default(),
     current_loop: Some(
-      LoopState::new(
+      LoopState(
         iter,
         depth,
         (flags & LOOP_FLAG_WITH_LOOP_VAR) != 0,

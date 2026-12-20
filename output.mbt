@@ -12,7 +12,7 @@ struct Output {
 }
 
 ///|
-fn Output::new(target : StringBuilder) -> Output {
+fn Output::Output(target : StringBuilder) -> Output {
   { target, sink: None, capture_stack: [], }
 }
 

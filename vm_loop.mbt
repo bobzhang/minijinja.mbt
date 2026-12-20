@@ -161,7 +161,7 @@ priv struct LoopState {
 }
 
 ///|
-fn LoopState::new(
+fn LoopState::LoopState(
   iter : Iter[Value],
   depth : Int32,
   with_loop_var : Bool,
@@ -180,7 +180,7 @@ fn LoopState::new(
     with_loop_var,
     current_recursion_jump,
     object,
-    value: Value::Object(DynObject::new(Loop(object))),
+    value: Value::Object(DynObject(Loop(object))),
   }
 }
 

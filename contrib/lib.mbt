@@ -12,7 +12,7 @@
 ///
 /// ```mbt check
 /// test {
-///   let env = @minijinja.Environment::new()
+///   let env = @minijinja.Environment()
 ///   @contrib.add_to_environment(env)
 ///   inspect(
 ///     env.render_str(
@@ -42,7 +42,7 @@ fn filter_pluralize(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let v = a.value()
   let singular = a.opt_value()
   let plural = a.opt_value()
@@ -55,7 +55,7 @@ fn filter_filesizeformat(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let value = a.f64()
   let binary = a.opt_bool().unwrap_or(false)
   a.finish()
@@ -67,7 +67,7 @@ fn filter_truncate(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let kwargs = a.kwargs()
   let value = a.value()
   a.finish()
@@ -79,7 +79,7 @@ fn filter_striptags(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let s = a.string()
   a.finish()
   @minijinja.Value::from_string(striptags(s))
@@ -90,7 +90,7 @@ fn filter_wordcount(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let value = a.value()
   a.finish()
   wordcount(value)
@@ -101,7 +101,7 @@ fn filter_wordwrap(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let kwargs = a.kwargs()
   let value = a.value()
   a.finish()
@@ -113,7 +113,7 @@ fn filter_random(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let seq = a.value()
   a.finish()
   random(state, seq)
@@ -124,7 +124,7 @@ fn function_cycler(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   // port of `Vec<Value>` argument conversion: a missing argument is an
   // empty list, otherwise a sequence or iterable is required.
   let items = if a.has_more() {
@@ -146,7 +146,7 @@ fn function_joiner(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let sep = a.opt_value()
   a.finish()
   joiner(sep?)
@@ -157,7 +157,7 @@ fn function_randrange(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let n = a.i64()
   let m = a.opt_i64()
   a.finish()
@@ -169,7 +169,7 @@ fn function_lipsum(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let a = @minijinja.Args::new(state, args)
+  let a = @minijinja.Args(state, args)
   let kwargs = a.kwargs()
   let n = a.opt_usize()
   a.finish()

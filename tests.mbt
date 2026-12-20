@@ -4,7 +4,7 @@ fn test_value1(
   args : Array[Value],
   f : (Value) -> Bool,
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.value()
   a.finish()
   Value::from_bool(f(v))
@@ -16,7 +16,7 @@ fn test_value2(
   args : Array[Value],
   f : (Value, Value) -> Bool,
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.value()
   let other = a.value()
   a.finish()
@@ -66,7 +66,7 @@ fn test_is_startingwith(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.string()
   let other = a.string()
   a.finish()
@@ -78,7 +78,7 @@ fn test_is_endingwith(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.string()
   let other = a.string()
   a.finish()
@@ -87,7 +87,7 @@ fn test_is_endingwith(
 
 ///|
 fn test_is_in(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let other = a.value()
   a.finish()
@@ -103,7 +103,7 @@ fn test_is_filter(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let name = a.str()
   a.finish()
   Value::from_bool(state.env().get_filter(name) is Some(_))
@@ -114,7 +114,7 @@ fn test_is_test(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let name = a.str()
   a.finish()
   Value::from_bool(state.env().get_test(name) is Some(_))

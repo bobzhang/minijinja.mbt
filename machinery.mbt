@@ -33,7 +33,7 @@ pub fn debug_ast(source : String, name : String) -> String raise TemplateError {
     SyntaxConfig::default(),
     WhitespaceConfig::default(),
   )
-  let f = @rfmt.Formatter::new(alternate=true)
+  let f = @rfmt.Formatter(alternate=true)
   ast.fmt_debug(f)
   f.to_string()
 }

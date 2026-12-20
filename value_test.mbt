@@ -10,10 +10,7 @@ fn vt_render(
   source : String,
   ctx : Array[(String, @minijinja.Value)],
 ) -> String raise {
-  @minijinja.Environment::new().render_str(
-    source,
-    @minijinja.Value::from_pairs(ctx),
-  )
+  @minijinja.Environment().render_str(source, @minijinja.Value::from_pairs(ctx))
 }
 
 ///|
@@ -430,12 +427,12 @@ test "value: value_cmp" {
 
 ///|
 test "value: call_kwargs" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("foo", "")
   let tmpl = env.get_template("foo")
   let state = tmpl.new_state()
   let val = @minijinja.Value::from_function("f", (state, args) => {
-    let kwargs = @minijinja.Args::new(state, args).kwargs()
+    let kwargs = @minijinja.Args(state, args).kwargs()
     @minijinja.Value::from_int(kwargs.get("foo").as_i64().unwrap().to_int())
   })
   let rv = val.call(state, [
@@ -465,9 +462,9 @@ test "value: return_none" {
 
 ///|
 test "value: filter_basics" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("test", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let a = args.i64()
     let b = args.i64()
     args.finish()
@@ -489,7 +486,7 @@ fn vt_increment(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> @minijinja.Value raise @minijinja.TemplateError {
-  let args = @minijinja.Args::new(state, args)
+  let args = @minijinja.Args(state, args)
   let by = args.i64()
   args.finish()
   let old = state.get_temp("counter").bind(v => v.as_i64()).unwrap_or(0L)
@@ -499,19 +496,19 @@ fn vt_increment(
 
 ///|
 test "value: functions_with_mutable_state" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_function("increment", vt_increment)
   env.add_function("state_name", (state, _) => {
     @minijinja.Value::from_string(state.name())
   })
   env.add_filter("prefix", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let value = args.str()
     args.finish()
     @minijinja.Value::from_string("\{state.name()}:\{value}")
   })
   env.add_test("matches_counter", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let value = args.i64()
     args.finish()
     @minijinja.Value::from_bool(
@@ -540,7 +537,7 @@ test "value: functions_with_mutable_state" {
 /// Rust's `ArgType` conversions (`String`, `Cow<str>`, `StringInput`,
 /// `Rest<String>`, `Vec<String>`) map to the closest `Args` accessors.
 test "value: mutable_state_argument_conversion_uses_state" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_undefined_behavior(Strict)
   env.add_global("conversion_value", @minijinja.Value::from_int(42))
   env.add_filter("lookup_from_state", (state, _args) => {
@@ -551,29 +548,29 @@ test "value: mutable_state_argument_conversion_uses_state" {
     value
   })
   env.add_filter("string", (state, args) => {
-    @minijinja.Args::new(state, args).string() |> ignore
+    @minijinja.Args(state, args).string() |> ignore
     @minijinja.Value::none()
   })
   env.add_filter("cow", (state, args) => {
-    @minijinja.Args::new(state, args).string() |> ignore
+    @minijinja.Args(state, args).string() |> ignore
     @minijinja.Value::none()
   })
   env.add_filter("string_input", (state, args) => {
-    @minijinja.Args::new(state, args).string_input() |> ignore
+    @minijinja.Args(state, args).string_input() |> ignore
     @minijinja.Value::none()
   })
   env.add_filter("rest", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     while args.has_more() {
       args.string() |> ignore
     }
     @minijinja.Value::none()
   })
   env.add_filter("vec", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let items = args.value()
     for item in items.try_iter() {
-      @minijinja.StringInput::new(state, item) |> ignore
+      @minijinja.StringInput(state, item) |> ignore
     }
     @minijinja.Value::none()
   })
@@ -613,15 +610,15 @@ test "value: mutable_state_argument_conversion_uses_state" {
 
 ///|
 test "value: shared_state_can_appear_in_any_argument_position" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("state_last", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let value = args.str()
     args.finish()
     @minijinja.Value::from_string("\{state.name()}:\{value}")
   })
   env.add_filter("borrowed_state", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     args.value() |> ignore
     args.finish()
     @minijinja.Value::from_string(state.name())
@@ -638,7 +635,7 @@ test "value: shared_state_can_appear_in_any_argument_position" {
 
 ///|
 test "value: mutable_state_value_calls" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let state = env.empty_state()
   let value = @minijinja.Value::from_function("increment", vt_increment)
   assert_eq(
@@ -673,7 +670,7 @@ impl @minijinja.Object for VtCallable with fn call_method(
 
 ///|
 test "value: mutable_state_object_calls" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let state = env.empty_state()
   let value = @minijinja.Value::from_object(VtCallable::{ })
   assert_eq(value.call(state, []), @minijinja.Value::from_string("called"))
@@ -690,9 +687,9 @@ test "value: mutable_state_object_calls" {
 
 ///|
 test "value: rest_args" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("sum", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let mut rv = args.i64()
     for v in args.rest() {
       rv += v.as_i64().unwrap()
@@ -714,9 +711,9 @@ test "value: rest_args" {
 
 ///|
 test "value: optional_args" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("add", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let val = args.i64()
     let a = args.i64()
     let b = args.opt_i64()
@@ -759,15 +756,15 @@ test "value: optional_args" {
 
 ///|
 test "value: values_in_vec" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("upper", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let value = args.str()
     args.finish()
     @minijinja.Value::from_string(value.to_upper())
   })
   env.add_filter("sum", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let value = args.value()
     args.finish()
     let mut rv = 0L
@@ -789,9 +786,9 @@ test "value: values_in_vec" {
 
 ///|
 test "value: seq_object_borrow" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("connect", (state, args) => {
-    let args = @minijinja.Args::new(state, args)
+    let args = @minijinja.Args(state, args)
     let values = args.value().as_object().unwrap()
     args.finish()
     let rv = StringBuilder()
@@ -1443,7 +1440,7 @@ impl @minijinja.Object for Opaque with fn repr(self) {
 
 ///|
 test "value: custom_cmp and plain object identity" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let values = @minijinja.Value::from_array([
     @minijinja.Value::from_object(NumObj::{ n: 10, }),
     @minijinja.Value::from_object(NumObj::{ n: 2, }),
@@ -1458,7 +1455,7 @@ test "value: custom_cmp and plain object identity" {
 
 ///|
 test "value: groupby pprint" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   inspect(
     env.render_str(
       "{{ ([{'x': 1}]|groupby('x'))[0]|pprint }}",
@@ -1479,7 +1476,7 @@ test "value: groupby pprint" {
 
 ///|
 test "review2: formatting, json, kwargs" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let none = @minijinja.Value::none()
   inspect(env.render_str("{{ '%.1e'|format(9.99) }}", none), content="1.0e+01")
   inspect(env.render_str("{{ '%.1g'|format(9.99) }}", none), content="1e+01")

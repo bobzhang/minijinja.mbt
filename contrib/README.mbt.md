@@ -15,7 +15,7 @@ utilities that are too specific for the MiniJinja core.
 ```mbt check
 ///|
 test "contrib" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   @contrib.add_to_environment(env)
   env.set_unknown_method_callback(@contrib.unknown_method_callback)
   let ctx = @minijinja.Value::from_pairs([

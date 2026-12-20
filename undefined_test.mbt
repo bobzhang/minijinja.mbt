@@ -51,7 +51,7 @@ fn undef_add_test_filter(
   expected : @minijinja.UndefinedBehavior,
 ) -> Unit {
   env.add_filter("test", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.string()
     a.finish()
     guard state.undefined_behavior() == expected else {
@@ -75,7 +75,7 @@ fn undef_add_test_filter(
 /// (Rust: `Vec<String>`).
 fn undef_add_join_filters(env : @minijinja.Environment) -> Unit {
   env.add_filter("test_rest_join", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let values = []
     while a.has_more() {
       values.push(a.string())
@@ -83,12 +83,12 @@ fn undef_add_join_filters(env : @minijinja.Environment) -> Unit {
     @minijinja.Value::from_string(values.join("|"))
   })
   env.add_filter("test_vec_join", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let seq = a.value()
     a.finish()
     let values = []
     for item in seq.try_iter() {
-      values.push(@minijinja.Args::new(state, [item]).string())
+      values.push(@minijinja.Args(state, [item]).string())
     }
     @minijinja.Value::from_string(values.join("|"))
   })
@@ -96,7 +96,7 @@ fn undef_add_join_filters(env : @minijinja.Environment) -> Unit {
 
 ///|
 test "undefined: lenient_undefined" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   undef_add_test_filter(env, @minijinja.UndefinedBehavior::Lenient)
   assert_true(env.undefined_behavior() == @minijinja.UndefinedBehavior::Lenient)
   assert_eq(undef_render(env, "<{{ true.missing_attribute }}>"), "<>")
@@ -120,7 +120,7 @@ test "undefined: lenient_undefined" {
 
 ///|
 test "undefined: semi_strict_undefined" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_undefined_behavior(@minijinja.UndefinedBehavior::SemiStrict)
   undef_add_join_filters(env)
   assert_eq(
@@ -205,7 +205,7 @@ test "undefined: semi_strict_undefined" {
 
 ///|
 test "undefined: strict_undefined" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_undefined_behavior(@minijinja.UndefinedBehavior::Strict)
   undef_add_join_filters(env)
   assert_eq(
@@ -301,7 +301,7 @@ test "undefined: strict_undefined" {
 
 ///|
 test "undefined: chainable_undefined" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_undefined_behavior(@minijinja.UndefinedBehavior::Chainable)
   undef_add_test_filter(env, @minijinja.UndefinedBehavior::Chainable)
   assert_eq(undef_render(env, "<{{ true.missing_attribute }}>"), "<>")

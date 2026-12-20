@@ -272,7 +272,7 @@ priv struct Instructions {
 }
 
 ///|
-fn Instructions::new(name : String, source : String) -> Instructions {
+fn Instructions::Instructions(name : String, source : String) -> Instructions {
   {
     instructions: [],
     line_infos: [],

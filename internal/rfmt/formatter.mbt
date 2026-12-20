@@ -11,7 +11,7 @@ pub struct Formatter {
 }
 
 ///|
-pub fn Formatter::new(alternate~ : Bool = false) -> Formatter {
+pub fn Formatter::Formatter(alternate~ : Bool = false) -> Formatter {
   { buf: StringBuilder(), alternate, depth: 0, on_newline: false, }
 }
 

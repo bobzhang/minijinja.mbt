@@ -17,10 +17,10 @@ fn tf_render(env : @minijinja.Environment, src : String) -> String raise {
 
 ///|
 test "filter_with_non" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   // Rust: fn filter(value: Option<String>) -> String
   env.add_filter("filter", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.opt_string()
     a.finish()
     tf_str("[\{value.unwrap_or("")}]")
@@ -36,9 +36,9 @@ test "filter_with_non" {
 
 ///|
 test "dotted_filter_name" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("foo.bar.baz", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.string()
     a.finish()
     tf_str("<\{value}>")
@@ -51,10 +51,10 @@ test "dotted_filter_name" {
 
 ///|
 test "kwargs_require_explicit_argument_type" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   // Rust: |_value: Value, optional: Option<Value>| optional.unwrap_or_default()
   env.add_filter("optional_value", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let _ = a.value()
     let optional = a.opt_value()
     a.finish()
@@ -68,7 +68,7 @@ test "kwargs_require_explicit_argument_type" {
 
   // Rust: |args: Rest<ValueOrKwargs>| args.last().is_some_and(|v| v.is_kwargs())
   env.add_function("accept_kwargs", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let rest = a.rest_with_kwargs()
     @minijinja.Value::from_bool(rest.last() is Some(value) && value.is_kwargs())
   })
@@ -80,7 +80,7 @@ test "kwargs_require_explicit_argument_type" {
 
 ///|
 test "indent" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let state = env.empty_state()
   let none = @minijinja.Value::none()
   let yes = @minijinja.Value::from_bool(true)
@@ -108,7 +108,7 @@ test "indent" {
 
 ///|
 test "indent_preserves_safe_input" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_auto_escape_callback(_ => Html)
   let state = env.empty_state()
   let safe = state.apply_filter("indent", [
@@ -129,7 +129,7 @@ test "indent_preserves_safe_input" {
 
 ///|
 test "string_filters_preserve_safety" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let state = env.empty_state()
   let safe = @minijinja.Value::from_safe_string(" Hello\nWorld ")
   let plain = tf_str(" Hello\nWorld ")
@@ -147,7 +147,7 @@ test "string_filters_preserve_safety" {
 
 ///|
 test "byte_string_filter_semantics" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let state = env.empty_state()
   // "éa".as_bytes()
   let reversed = state.apply_filter("reverse", [
@@ -168,7 +168,7 @@ test "byte_string_filter_semantics" {
 
 ///|
 test "composing_filters_escape_unsafe_fragments" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_auto_escape_callback(_ => Html)
   let template = env.template_from_str(
     "{{ source|replace('x', replacement) }}|" +
@@ -242,10 +242,10 @@ test "join_streams_when_safety_is_known" {
     })
   }
 
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let state = env.empty_state()
   let _ = state.apply_filter("join", [make_iterable(), tf_str(",")])
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_auto_escape_callback(_ => Html)
   let template = env.template_from_str("")
   let state = template.new_state()
@@ -257,7 +257,7 @@ test "join_streams_when_safety_is_known" {
 
 ///|
 test "safe_format_escapes_without_autoescape" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let state = env.empty_state()
   let result = state.apply_filter("format", [
     @minijinja.Value::from_safe_string("<b>%(user)s</b>"),
@@ -297,7 +297,7 @@ test "safe_format_escapes_without_autoescape" {
 ///|
 test "abs_overflow" {
   // Rust calls `minijinja::filters::abs` directly; use `apply_filter`.
-  let state = @minijinja.Environment::new().empty_state()
+  let state = @minijinja.Environment().empty_state()
   let ok = state.apply_filter("abs", [
     @minijinja.Value::from_int64(-0x7FFFFFFFFFFFFFFFL - 1L),
   ])
@@ -316,28 +316,28 @@ test "abs_overflow" {
 
 ///|
 test "chain_lists" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ [1, 2] | chain([3, 4]) | list }}")
   assert_eq(result, "[1, 2, 3, 4]")
 }
 
 ///|
 test "chain_length" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ [1, 2] | chain([3, 4, 5]) | length }}")
   assert_eq(result, "5")
 }
 
 ///|
 test "chain_dicts" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ {'a': 1} | chain({'b': 2}) | items | list }}")
   assert_eq(result, "[('a', 1), ('b', 2)]")
 }
 
 ///|
 test "chain_dict_lookup" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   // Last dict wins for lookups
   let result = tf_render(env, "{{ ({'a': 1} | chain({'a': 2}))['a'] }}")
   assert_eq(result, "2")
@@ -345,14 +345,14 @@ test "chain_dict_lookup" {
 
 ///|
 test "chain_multiple" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ [1] | chain([2], [3, 4]) | list }}")
   assert_eq(result, "[1, 2, 3, 4]")
 }
 
 ///|
 test "chain_with_iteration" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(
     env, "{% for item in [1, 2] | chain([3, 4]) %}{{ item }}{% endfor %}",
   )
@@ -361,21 +361,21 @@ test "chain_with_iteration" {
 
 ///|
 test "chain_indexing" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ ([1, 2] | chain([3, 4]))[2] }}")
   assert_eq(result, "3")
 }
 
 ///|
 test "zip_basic" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ [1, 2, 3] | zip(['a', 'b', 'c']) | list }}")
   assert_eq(result, "[(1, 'a'), (2, 'b'), (3, 'c')]")
 }
 
 ///|
 test "zip_different_lengths" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   // Should stop at the shortest iterable
   let result = tf_render(env, "{{ [1, 2] | zip(['a', 'b', 'c']) | list }}")
   assert_eq(result, "[(1, 'a'), (2, 'b')]")
@@ -383,7 +383,7 @@ test "zip_different_lengths" {
 
 ///|
 test "zip_multiple_iterables" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(
     env, "{{ [1, 2, 3] | zip(['a', 'b', 'c'], ['x', 'y', 'z']) | list }}",
   )
@@ -392,7 +392,7 @@ test "zip_multiple_iterables" {
 
 ///|
 test "zip_with_iteration" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(
     env, "{% for num, letter in [1, 2, 3] | zip(['a', 'b', 'c']) %}{{ num }}{{ letter }}{% endfor %}",
   )
@@ -401,14 +401,14 @@ test "zip_with_iteration" {
 
 ///|
 test "zip_empty_list" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ [] | zip([1, 2, 3]) | list }}")
   assert_eq(result, "[]")
 }
 
 ///|
 test "zip_non_iterable_error" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let tmpl = env.template_from_str("{{ [1, 2, 3] | zip(42) | list }}")
   let err = try tmpl.render(tf_empty()) catch {
     e => e
@@ -420,7 +420,7 @@ test "zip_non_iterable_error" {
 
 ///|
 test "zip_single_iterable" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   // Zip with no additional arguments should return list of single-element tuples
   let result = tf_render(env, "{{ [1, 2, 3] | zip() | list }}")
   assert_eq(result, "[(1,), (2,), (3,)]")
@@ -436,23 +436,23 @@ test "higher_order_filters_propagate_mutable_state" {
     let _ = state.set_temp(key, @minijinja.Value::from_int64(prev + 1L))
   }
 
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_filter("stateful_double", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.i64()
     a.finish()
     bump(state, "filter_calls")
     @minijinja.Value::from_int64(value * 2L)
   })
   env.add_test("stateful_odd", (state, args) => {
-    let a = @minijinja.Args::new(state, args)
+    let a = @minijinja.Args(state, args)
     let value = a.i64()
     a.finish()
     bump(state, "test_calls")
     @minijinja.Value::from_bool(value % 2L != 0L)
   })
   env.add_function("call_counts", (state, args) => {
-    @minijinja.Args::new(state, args).finish()
+    @minijinja.Args(state, args).finish()
     let get = key => {
       state.get_temp(key).unwrap_or(@minijinja.Value::undefined())
     }
@@ -468,7 +468,7 @@ test "higher_order_filters_propagate_mutable_state" {
 
 ///|
 test "sort_attribute_list" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(
     env, "{{ [{'a': 1, 'b': 2, 'c': 5}, {'a': 2, 'b': 1, 'c': 6}] | sort(attribute='b,a') }}",
   )
@@ -477,7 +477,7 @@ test "sort_attribute_list" {
 
 ///|
 test "sort_attribute_list_reverse" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let city = (name, country) => {
     @minijinja.Value::from_pairs([
       ("name", tf_str(name)),
@@ -505,7 +505,7 @@ test "sort_attribute_list_reverse" {
 
 ///|
 test "sort_attribute_list_single" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(
     env, "{{ [{'a': 1, 'b': 2}, {'a': 2, 'b': 1}] | sort(attribute='b,') }}",
   )
@@ -514,7 +514,7 @@ test "sort_attribute_list_single" {
 
 ///|
 test "sort_stable_reverse" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
 
   // Test sorting a list of 2-tuples using 0th element as the key, in reverse
   // order. The sort should be stable and preserve the relative order of the
@@ -548,7 +548,7 @@ test "sort_stable_reverse" {
 
 ///|
 test "sort_strings" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let result = tf_render(env, "{{ ['aa', 'CC', 'bb'] | sort }}")
   assert_eq(result, "['aa', 'bb', 'CC']")
   let result = tf_render(env, "{{ ['aa', 'CC', 'bb'] | sort(reverse=True) }}")
@@ -565,7 +565,7 @@ test "sort_strings" {
 
 ///|
 test "tojson_uses_jinja_spacing" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let src =
     #|{{ {"function": {"name": "get_weather", "parameters": {"type": "object"}}, "type": "function"}|tojson }}
   let expected =
@@ -575,7 +575,7 @@ test "tojson_uses_jinja_spacing" {
 
 ///|
 test "escape_filter_custom_formatter" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_auto_escape_callback(_ => Custom("Markdown"))
   env.set_formatter((out, state, value) => {
     if value.is_safe() && value.kind() == String {

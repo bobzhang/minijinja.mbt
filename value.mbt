@@ -161,19 +161,19 @@ pub fn Value::from_bytes(b : Bytes) -> Value {
 ///|
 /// Creates a sequence value from an array.
 pub fn Value::from_array(items : Array[Value]) -> Value {
-  Object(DynObject::new(Seq(items)))
+  Object(DynObject(Seq(items)))
 }
 
 ///|
 /// Creates a tuple value.
 pub fn Value::from_tuple(items : Array[Value]) -> Value {
-  Object(DynObject::new(Tuple(items)))
+  Object(DynObject(Tuple(items)))
 }
 
 ///|
 /// Creates a map value.
 pub fn Value::from_map(m : Map[Value, Value]) -> Value {
-  Object(DynObject::new(Map(m)))
+  Object(DynObject(Map(m)))
 }
 
 ///|
@@ -199,7 +199,7 @@ pub fn Value::from_pairs(pairs : Array[(String, Value)]) -> Value {
 ///|
 /// Creates a value from a dynamic object.
 pub fn[T : Object] Value::from_object(obj : T) -> Value {
-  Object(DynObject::new(Custom(obj)))
+  Object(DynObject(Custom(obj)))
 }
 
 ///|
@@ -767,7 +767,7 @@ pub fn Value::to_string(self : Value) -> String {
     NoneValue => "None"
     Undefined(_) => ""
     _ => {
-      let f = @rfmt.Formatter::new()
+      let f = @rfmt.Formatter()
       self.fmt_display(f)
       f.to_string()
     }
@@ -820,7 +820,7 @@ fn format_f64_display(v : Double) -> String {
 ///|
 /// Formats the value like MiniJinja's `Debug` (a Python like repr).
 pub fn Value::debug_string(self : Value, pretty~ : Bool = false) -> String {
-  let f = @rfmt.Formatter::new(alternate=pretty)
+  let f = @rfmt.Formatter(alternate=pretty)
   self.fmt_debug(f)
   f.to_string()
 }
@@ -940,7 +940,7 @@ fn utf8_decode_lossy(b : Bytes) -> String {
 ///|
 /// Wraps a map into keyword arguments.
 fn Value::from_kwargs_map(m : Map[Value, Value]) -> Value {
-  Object(DynObject::new(Kwargs(m)))
+  Object(DynObject(Kwargs(m)))
 }
 
 ///|

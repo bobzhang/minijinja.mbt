@@ -7,7 +7,7 @@
 ///
 /// ```mbt check
 /// test {
-///   let env = @minijinja.Environment::new()
+///   let env = @minijinja.Environment()
 ///   env.set_unknown_method_callback(@contrib.unknown_method_callback)
 ///   inspect(
 ///     env.render_str("{{ 'hello'.upper() }}", @minijinja.Value::none()),
@@ -79,7 +79,7 @@ fn no_args(
   state : @minijinja.State,
   args : Array[@minijinja.Value],
 ) -> Unit raise @minijinja.TemplateError {
-  @minijinja.Args::new(state, args).finish()
+  @minijinja.Args(state, args).finish()
 }
 
 ///|
@@ -149,7 +149,7 @@ fn string_methods(
       all_chars(s, c => c.to_int() < 0x80)
     }
     "strip" | "lstrip" | "rstrip" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let chars = a.opt_str()
       a.finish()
       let left = name != "rstrip"
@@ -164,7 +164,7 @@ fn string_methods(
       @minijinja.Value::from_string(rv.to_owned())
     }
     "replace" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let old = a.str()
       let new = a.str()
       let count = a.opt_i32()
@@ -186,7 +186,7 @@ fn string_methods(
       @minijinja.Value::from_array(rv.try_iter().to_array())
     }
     "splitlines" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let keepends = a.opt_bool()
       a.finish()
       if !keepends.unwrap_or(false) {
@@ -211,7 +211,7 @@ fn string_methods(
       call_builtin_filter("capitalize", state, [value])
     }
     "count" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let what = a.str()
       a.finish()
       if what.is_empty() {
@@ -227,7 +227,7 @@ fn string_methods(
       @minijinja.Value::from_int(c)
     }
     "find" | "rfind" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let what = a.str()
       a.finish()
       let found = if name == "find" { s.find(what) } else { s.rev_find(what) }
@@ -243,7 +243,7 @@ fn string_methods(
         @minijinja.format_string(StrFormat, s, args),
       )
     "startswith" | "endswith" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let arg = a.value()
       a.finish()
       let check = (x : String) => {
@@ -280,7 +280,7 @@ fn string_methods(
       }
     }
     "join" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let values = a.value()
       a.finish()
       let rv = StringBuilder()
@@ -329,7 +329,7 @@ fn map_methods(
       })
     }
     "get" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let key = a.value()
       let default = a.opt_value()
       a.finish()
@@ -352,7 +352,7 @@ fn seq_methods(
   guard value.as_object() is Some(obj) else { raise unknown_method() }
   match name {
     "count" => {
-      let a = @minijinja.Args::new(state, args)
+      let a = @minijinja.Args(state, args)
       let what = a.value()
       a.finish()
       let count = match obj.try_iter() {

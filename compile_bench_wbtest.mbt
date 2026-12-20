@@ -74,7 +74,7 @@ test "bench: compile phases" (b : @bench.T) {
     WhitespaceConfig::default(),
   )
   b.bench(name="codegen", () => {
-    let g = CodeGenerator::new("x", src)
+    let g = CodeGenerator("x", src)
     g.compile_stmt(ast)
     b.keep(g.finish())
   })

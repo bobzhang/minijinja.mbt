@@ -42,7 +42,7 @@ fn settings_to_configs(
   }
   let syntax = match markers {
     Some(m) =>
-      SyntaxConfig::new(
+      SyntaxConfig(
         block_delimiters=(m[0], m[1]),
         variable_delimiters=(m[2], m[3]),
         comment_delimiters=(m[4], m[5]),
@@ -52,7 +52,7 @@ fn settings_to_configs(
         line_comment_prefix=json_str(obj, "line_comment_prefix").unwrap_or(""),
       )
     None =>
-      SyntaxConfig::new(
+      SyntaxConfig(
         line_statement_prefix=json_str(obj, "line_statement_prefix").unwrap_or(
           "",
         ),

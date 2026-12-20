@@ -286,7 +286,7 @@ priv struct Tokenizer {
 }
 
 ///|
-fn Tokenizer::new(
+fn Tokenizer::Tokenizer(
   input : String,
   filename : String,
   in_expr : Bool,
@@ -1027,7 +1027,7 @@ fn tokenize(
   syntax_config : SyntaxConfig,
   ws_config : WhitespaceConfig,
 ) -> Array[(Token, Span)] raise TemplateError {
-  let tokenizer = Tokenizer::new(
+  let tokenizer = Tokenizer(
     input, "<string>", in_expr, syntax_config, ws_config,
   )
   let rv = []

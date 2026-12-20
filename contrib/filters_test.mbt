@@ -194,7 +194,7 @@ test "test_truncate" {
 
 ///|
 test "test_truncate_preserves_and_composes_safety" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_auto_escape_callback(_ => Html)
   let template = env.template_from_str("")
   let state = template.new_state()
@@ -324,7 +324,7 @@ test "test_striptags" {
 
 ///|
 test "codex review 3 regressions" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   @contrib.add_to_environment(env)
   env.set_unknown_method_callback(@contrib.unknown_method_callback)
   inspect(

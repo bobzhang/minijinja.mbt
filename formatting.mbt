@@ -1354,7 +1354,7 @@ fn filter_format(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let format_str = a.value()
   let format_args = a.rest_with_kwargs()
   guard format_str.as_str() is Some(string) else {

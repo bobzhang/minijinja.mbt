@@ -394,7 +394,7 @@ pub fn TemplateError::debug_string(
   self : TemplateError,
   pretty~ : Bool = false,
 ) -> String {
-  let f = @rfmt.Formatter::new(alternate=pretty)
+  let f = @rfmt.Formatter(alternate=pretty)
   self.fmt_debug(f)
   f.to_string()
 }
@@ -483,7 +483,7 @@ fn TemplateError::render_debug_info(
     sb.write_string(center_pad("", 79, '~'))
   }
   sb.write_char('\n')
-  let f = @rfmt.Formatter::new(alternate=true)
+  let f = @rfmt.Formatter(alternate=true)
   let vars = info.referenced_locals
   if vars.is_empty() {
     f.write_str("No referenced variables")

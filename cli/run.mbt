@@ -110,7 +110,7 @@ async fn execute(io : Io, args : ArrayView[String]) -> Int32 {
       return 0
     }
   }
-  let config = Config::new()
+  let config = Config()
   config.update_from_env(io.env_vars)
   config.update_from_matches(matches)
   if matches.get_flag("syntax-help") {
@@ -166,9 +166,7 @@ async fn execute(io : Io, args : ArrayView[String]) -> Int32 {
       )
   }
   let output = matches.get_one("output").unwrap_or(stdin_stdout)
-  let loader = FileLoader::new(
-    config, template_name, template_source, stdin_used,
-  )
+  let loader = FileLoader(config, template_name, template_source, stdin_used)
   let env = create_env(config, io, loader)
   let out = StringBuilder()
   let mut exit_code = 0
@@ -256,7 +254,7 @@ fn create_env(
   io : Io,
   loader : FileLoader,
 ) -> @minijinja.Environment raise CliError {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_debug(true)
   config.apply_to_env(env, io.env_vars)
   let cwd = io.cwd

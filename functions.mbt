@@ -1,6 +1,6 @@
 ///|
 fn func_range(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let lower = a.isize()
   let upper = a.opt_isize()
   let step = a.opt_isize()
@@ -56,7 +56,7 @@ fn func_range(state : State, args : Array[Value]) -> Value raise TemplateError {
 
 ///|
 fn func_dict(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let update_with = a.kwargs()
   let value = a.opt_value()
   a.finish()
@@ -80,9 +80,9 @@ fn func_dict(state : State, args : Array[Value]) -> Value raise TemplateError {
 
 ///|
 fn func_debug(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let args = a.rest()
-  let f = @rfmt.Formatter::new(alternate=true)
+  let f = @rfmt.Formatter(alternate=true)
   if args.is_empty() {
     state.fmt_debug(f)
   } else if args.length() == 1 {
@@ -102,7 +102,7 @@ fn func_namespace(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let defaults = match a.next_raw() {
     Some(v) if !(v.is_undefined() || v.is_none()) => Some(v)
     _ => None
@@ -132,7 +132,7 @@ fn func_namespace(
         )
     }
   }
-  Object(DynObject::new(Namespace(ns)))
+  Object(DynObject(Namespace(ns)))
 }
 
 ///|

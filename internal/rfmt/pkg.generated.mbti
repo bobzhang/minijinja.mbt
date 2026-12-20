@@ -41,12 +41,12 @@ pub struct Formatter {
   alternate : Bool
   // private fields
 }
+pub fn Formatter::Formatter(alternate? : Bool) -> Self
 pub fn Formatter::debug_list(Self) -> DebugList
 pub fn Formatter::debug_map(Self) -> DebugMap
 pub fn Formatter::debug_set(Self) -> DebugList
 pub fn Formatter::debug_struct(Self, String) -> DebugStruct
 pub fn Formatter::debug_tuple(Self, String) -> DebugTuple
-pub fn Formatter::new(alternate? : Bool) -> Self
 pub fn Formatter::to_string(Self) -> String
 pub fn Formatter::write_char(Self, Char) -> Unit
 pub fn Formatter::write_str(Self, StringView) -> Unit

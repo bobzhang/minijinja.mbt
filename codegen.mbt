@@ -52,9 +52,12 @@ priv struct CodeGenerator {
 }
 
 ///|
-fn CodeGenerator::new(file : String, source : String) -> CodeGenerator {
+fn CodeGenerator::CodeGenerator(
+  file : String,
+  source : String,
+) -> CodeGenerator {
   {
-    instructions: Instructions::new(file, source),
+    instructions: Instructions(file, source),
     blocks: Map([]),
     pending_block: [],
     current_line: 0,
@@ -131,7 +134,7 @@ fn CodeGenerator::patch(
 ///|
 /// Creates a sub generator.
 fn CodeGenerator::new_subgenerator(self : CodeGenerator) -> CodeGenerator {
-  let sub = CodeGenerator::new(self.instructions.name, self.instructions.source)
+  let sub = CodeGenerator(self.instructions.name, self.instructions.source)
   sub.current_line = self.current_line
   if self.span_stack.last() is Some(span) {
     sub.span_stack.push(span)

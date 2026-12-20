@@ -37,16 +37,14 @@ priv struct TokenStream {
 }
 
 ///|
-fn TokenStream::new(
+fn TokenStream::TokenStream(
   source : String,
   filename : String,
   in_expr : Bool,
   syntax_config : SyntaxConfig,
   ws_config : WhitespaceConfig,
 ) -> TokenStream {
-  let tokenizer = Tokenizer::new(
-    source, filename, in_expr, syntax_config, ws_config,
-  )
+  let tokenizer = Tokenizer(source, filename, in_expr, syntax_config, ws_config)
   // Keep lexer errors as lookahead data until the stream consumes them.
   let current = try tokenizer.next_token() catch {
     err => Err(err)
@@ -125,7 +123,7 @@ priv enum SetParseResult {
 }
 
 ///|
-fn Parser::new(
+fn Parser::Parser(
   source : String,
   filename : String,
   in_expr : Bool,
@@ -133,9 +131,7 @@ fn Parser::new(
   ws_config : WhitespaceConfig,
 ) -> Parser {
   {
-    stream: TokenStream::new(
-      source, filename, in_expr, syntax_config, ws_config,
-    ),
+    stream: TokenStream(source, filename, in_expr, syntax_config, ws_config),
     in_macro: false,
     in_loop: false,
     blocks: Set([]),
@@ -1418,13 +1414,13 @@ fn parse(
   syntax_config : SyntaxConfig,
   ws_config : WhitespaceConfig,
 ) -> Stmt raise TemplateError {
-  Parser::new(source, filename, false, syntax_config, ws_config).parse()
+  Parser(source, filename, false, syntax_config, ws_config).parse()
 }
 
 ///|
 /// Parses a standalone expression.
 fn parse_expr(source : String) -> Expr raise TemplateError {
-  Parser::new(
+  Parser(
     source,
     "<expression>",
     true,

@@ -110,9 +110,9 @@ pub impl[T : FromValue] FromValue for Array[T] with fn from_value(v) {
 ///
 /// ```mbt check
 /// test {
-///   let env = @minijinja.Environment::new()
+///   let env = @minijinja.Environment()
 ///   env.add_function("add", (state, args) => {
-///     let a = @minijinja.Args::new(state, args)
+///     let a = @minijinja.Args(state, args)
 ///     let x : Int32 = a.next()
 ///     let y : Int32? = a.next()
 ///     a.finish()

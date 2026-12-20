@@ -109,7 +109,7 @@ impl Object for MacroObject with fn call(self, state, args) {
     state,
     self.instructions,
     self.offset,
-    Output::new(buf),
+    Output(buf),
     self.closure,
     caller,
     arg_values,

@@ -50,6 +50,7 @@ pub impl @debug.Debug for TemplateError
 
 // Types and methods
 type Args
+pub fn Args::Args(State, Array[Value]) -> Self
 pub fn Args::bool(Self) -> Bool raise TemplateError
 pub fn Args::f64(Self) -> Double raise TemplateError
 pub fn Args::finish(Self) -> Unit raise TemplateError
@@ -57,7 +58,6 @@ pub fn Args::has_more(Self) -> Bool
 pub fn Args::i32(Self) -> Int32 raise TemplateError
 pub fn Args::i64(Self) -> Int64 raise TemplateError
 pub fn Args::kwargs(Self) -> Kwargs
-pub fn Args::new(State, Array[Value]) -> Self
 pub fn[T : FromValue] Args::next(Self) -> T raise TemplateError
 pub fn Args::opt_bool(Self) -> Bool? raise TemplateError
 pub fn Args::opt_i32(Self) -> Int32? raise TemplateError
@@ -113,6 +113,7 @@ pub(all) enum Enumerator {
 }
 
 type Environment
+pub fn Environment::Environment() -> Self
 pub fn Environment::add_filter(Self, String, (State, Array[Value]) -> Value raise TemplateError) -> Unit
 pub fn Environment::add_function(Self, String, (State, Array[Value]) -> Value raise TemplateError) -> Unit
 pub fn Environment::add_global(Self, String, Value) -> Unit
@@ -129,7 +130,6 @@ pub fn Environment::get_template(Self, String) -> Template raise TemplateError
 pub fn Environment::globals(Self) -> Array[(String, Value)]
 pub fn Environment::keep_trailing_newline(Self) -> Bool
 pub fn Environment::lstrip_blocks(Self) -> Bool
-pub fn Environment::new() -> Self
 pub fn Environment::recursion_limit(Self) -> Int32
 pub fn Environment::remove_filter(Self, String) -> Unit
 pub fn Environment::remove_global(Self, String) -> Unit
@@ -194,7 +194,7 @@ pub fn Expression::eval(Self, Value) -> Value raise TemplateError
 pub fn Expression::undeclared_variables(Self, nested? : Bool) -> Array[String]
 
 type ExtensionKey[T]
-pub fn[T] ExtensionKey::new() -> Self[T]
+pub fn[T] ExtensionKey::ExtensionKey() -> Self[T]
 
 #derive(Eq)
 pub(all) enum FormatStyle {
@@ -267,19 +267,19 @@ pub fn State::set_temp(Self, String, Value) -> Value?
 pub fn State::undefined_behavior(Self) -> UndefinedBehavior
 
 type StringInput
+pub fn StringInput::StringInput(State, Value) -> Self raise TemplateError
 pub fn StringInput::as_str(Self) -> String
 pub fn StringInput::format(Self, State) -> String raise TemplateError
 pub fn StringInput::is_safe(Self) -> Bool
-pub fn StringInput::new(State, Value) -> Self raise TemplateError
 pub fn StringInput::preserve_safety(Self, String) -> Value
 
 type SyntaxConfig
+pub fn SyntaxConfig::SyntaxConfig(block_delimiters? : (String, String), variable_delimiters? : (String, String), comment_delimiters? : (String, String), line_statement_prefix? : String, line_comment_prefix? : String) -> Self raise TemplateError
 pub fn SyntaxConfig::block_delimiters(Self) -> (String, String)
 pub fn SyntaxConfig::comment_delimiters(Self) -> (String, String)
 pub fn SyntaxConfig::default() -> Self
 pub fn SyntaxConfig::line_comment_prefix(Self) -> String?
 pub fn SyntaxConfig::line_statement_prefix(Self) -> String?
-pub fn SyntaxConfig::new(block_delimiters? : (String, String), variable_delimiters? : (String, String), comment_delimiters? : (String, String), line_statement_prefix? : String, line_comment_prefix? : String) -> Self raise TemplateError
 pub fn SyntaxConfig::variable_delimiters(Self) -> (String, String)
 
 type Template

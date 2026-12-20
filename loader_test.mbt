@@ -2,7 +2,7 @@
 
 ///|
 fn loader_create_env() -> @minijinja.Environment raise {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   // `add_template_owned` maps to `add_template`: MoonBit strings are owned.
   let template = "Hello World!"
   env.add_template("hello", template)
@@ -18,7 +18,7 @@ test "loader: basic" {
 
 ///|
 test "loader: dynamic" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   let template = "Hello World 2!"
   env.add_template("hello2", template)
   env.set_loader(name => {
@@ -44,7 +44,7 @@ test "loader: dynamic" {
 
 ///|
 test "loader: source_replace_static" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("a", "1")
   env.add_template("a", "2")
   let rv = env.get_template("a").render(@minijinja.Value::none())
@@ -53,7 +53,7 @@ test "loader: source_replace_static" {
 
 ///|
 test "loader: source_replace_dynamic" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("a", "1")
   env.add_template("a", "2")
   env.set_loader(_ => None)

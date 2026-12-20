@@ -1,6 +1,6 @@
 ///|
 test "include consumes candidates lazily" {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.add_template("a", "A")
   env.add_template("main", "{% include names %}{{ names|list }}")
   let names = @minijinja.Value::make_one_shot_iterator(

@@ -50,7 +50,7 @@ fn[T] stable_sort(
 ///|
 /// Marks a value as safe.  This converts it into a string.
 fn filter_safe(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.string()
   a.finish()
   Value::from_safe_string(v)
@@ -73,7 +73,7 @@ fn filter_escape(state : State, v : Value) -> Value raise TemplateError {
     other => other
   }
   let buf = StringBuilder()
-  let out = Output::new(buf)
+  let out = Output(buf)
   if auto_escape is Custom(_) {
     let old = state.auto_escape
     state.auto_escape = auto_escape
@@ -93,7 +93,7 @@ fn filter_escape_fn(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.value()
   a.finish()
   filter_escape(state, v)
@@ -104,7 +104,7 @@ fn filter_upper(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.string_input()
   a.finish()
   value.preserve_safety(@unicode.to_upper(value.as_str()))
@@ -115,7 +115,7 @@ fn filter_lower(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.string_input()
   a.finish()
   value.preserve_safety(@unicode.to_lower(value.as_str()))
@@ -126,7 +126,7 @@ fn filter_title(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.string()
   a.finish()
   let rv = StringBuilder()
@@ -150,7 +150,7 @@ fn filter_capitalize(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.string_input()
   a.finish()
   let s = value.as_str()
@@ -167,7 +167,7 @@ fn filter_replace(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.string_input()
   let from = a.string_input()
   let to = a.string_input()
@@ -206,7 +206,7 @@ fn filter_length(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.value()
   a.finish()
   match v.len() {
@@ -247,7 +247,7 @@ fn filter_dictsort(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let kwargs = a.kwargs()
   let v = a.value()
   a.finish()
@@ -281,7 +281,7 @@ fn filter_items(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let v = a.value()
   a.finish()
   if v.kind() == Map {
@@ -308,7 +308,7 @@ fn filter_reverse(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   if value.kind() == String {
@@ -327,7 +327,7 @@ fn filter_reverse(
 
 ///|
 fn filter_trim(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.string_input()
   let chars = a.opt_string()
   a.finish()
@@ -353,7 +353,7 @@ fn filter_trim(state : State, args : Array[Value]) -> Value raise TemplateError 
 
 ///|
 fn filter_join(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let joiner = a.opt_string_input()
   a.finish()
@@ -540,7 +540,7 @@ fn filter_split(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let split = match a.opt_value() {
     Some(v) => Some(value_to_arc_str(v))
@@ -576,7 +576,7 @@ fn filter_lines(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   let string = value_to_arc_str(value)
@@ -597,7 +597,7 @@ fn filter_default(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let rest = a.rest()
   if rest.length() > 2 {
@@ -617,7 +617,7 @@ fn filter_default(
 
 ///|
 fn filter_abs(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   match value {
@@ -768,7 +768,7 @@ fn parse_f64_rust(s : String) -> Double raise TemplateError {
 
 ///|
 fn filter_int(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   match value {
@@ -798,7 +798,7 @@ fn filter_float(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   match value {
@@ -823,7 +823,7 @@ fn filter_float(
 
 ///|
 fn filter_sum(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let values = a.value()
   a.finish()
   let mut rv = Value::from_int(0)
@@ -845,7 +845,7 @@ fn filter_sum(state : State, args : Array[Value]) -> Value raise TemplateError {
 
 ///|
 fn filter_attr(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let key = a.value()
   a.finish()
@@ -898,7 +898,7 @@ fn filter_round(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let precision = a.opt_i32()
   a.finish()
@@ -930,7 +930,7 @@ fn filter_first(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   match value.as_str() {
@@ -961,7 +961,7 @@ fn filter_first(
 
 ///|
 fn filter_last(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   match value.as_str() {
@@ -1003,7 +1003,7 @@ fn try_iter_to_list(
 
 ///|
 fn filter_min(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   let mut rv : Value? = None
@@ -1018,7 +1018,7 @@ fn filter_min(state : State, args : Array[Value]) -> Value raise TemplateError {
 
 ///|
 fn filter_max(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   let mut rv : Value? = None
@@ -1034,7 +1034,7 @@ fn filter_max(state : State, args : Array[Value]) -> Value raise TemplateError {
 
 ///|
 fn filter_sort(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let kwargs = a.kwargs()
   let value = a.value()
   a.finish()
@@ -1077,7 +1077,7 @@ fn filter_sort(state : State, args : Array[Value]) -> Value raise TemplateError 
 
 ///|
 fn filter_list(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   Value::from_array(try_iter_to_list(state, value).to_array())
@@ -1088,7 +1088,7 @@ fn filter_string(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   state.undefined_behavior().assert_value_not_undefined(value)
@@ -1101,7 +1101,7 @@ fn filter_string(
 
 ///|
 fn filter_bool(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   Value::from_bool(state.undefined_behavior().is_true(value))
@@ -1112,7 +1112,7 @@ fn filter_slice(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let count = a.usize()
   let fill_with = a.opt_value()
@@ -1147,7 +1147,7 @@ fn filter_batch(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let count = a.usize()
   let fill_with = a.opt_value()
@@ -1181,7 +1181,7 @@ fn filter_tojson(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let kwargs = a.kwargs()
   let value = a.value()
   let indent = match a.opt_value() {
@@ -1230,7 +1230,7 @@ fn filter_indent(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let kwargs = a.kwargs()
   let value = a.string_input()
   let width = a.opt_usize()
@@ -1318,7 +1318,7 @@ fn filter_urlencode(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   if value.kind() == Map {
@@ -1393,7 +1393,7 @@ fn filter_select(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let test_name = a.opt_string()
   let rest = a.rest_with_kwargs()
@@ -1405,7 +1405,7 @@ fn filter_selectattr(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let attr = a.string()
   let test_name = a.opt_string()
@@ -1418,7 +1418,7 @@ fn filter_reject(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let test_name = a.opt_string()
   let rest = a.rest_with_kwargs()
@@ -1430,7 +1430,7 @@ fn filter_rejectattr(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let attr = a.string()
   let test_name = a.opt_string()
@@ -1440,11 +1440,11 @@ fn filter_rejectattr(
 
 ///|
 fn filter_map(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let outer = Args::new(state, args)
+  let outer = Args(state, args)
   let value = outer.value()
   let rest = outer.rest_with_kwargs()
   // attribute mapping
-  let a = Args::new(state, rest)
+  let a = Args(state, rest)
   let kwargs = a.kwargs()
   let args = a.rest()
   let rv = []
@@ -1503,7 +1503,7 @@ fn filter_groupby(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let kwargs = a.kwargs()
   let value = a.value()
   let attribute = a.opt_str()
@@ -1545,7 +1545,7 @@ fn filter_unique(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let kwargs = a.kwargs()
   let values = a.value()
   a.finish()
@@ -1581,7 +1581,7 @@ fn filter_chain(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let others = a.rest()
   let all_values = [value]
@@ -1626,7 +1626,7 @@ fn filter_chain(
 
 ///|
 fn filter_zip(state : State, args : Array[Value]) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   let others = a.rest()
   let all_values = [value]
@@ -1693,7 +1693,7 @@ fn filter_pprint(
   state : State,
   args : Array[Value],
 ) -> Value raise TemplateError {
-  let a = Args::new(state, args)
+  let a = Args(state, args)
   let value = a.value()
   a.finish()
   Value::from_string(value.debug_string(pretty=true))
@@ -1768,5 +1768,5 @@ fn register_builtin_filters(rv : Map[String, Value]) -> Unit {
 
 ///|
 fn make_group(grouper : Value, list : Array[Value]) -> Value {
-  Object(DynObject::new(Group(grouper, list)))
+  Object(DynObject(Group(grouper, list)))
 }

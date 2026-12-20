@@ -1,7 +1,7 @@
 ///|
 /// An environment with the pycompat unknown method callback.
 fn pycompat_env() -> @minijinja.Environment {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   env.set_unknown_method_callback(@contrib.unknown_method_callback)
   env
 }
@@ -24,7 +24,7 @@ fn eval_err_expr(expr : String) -> String raise {
 ///|
 /// An environment with all contrib filters and functions.
 fn contrib_env() -> @minijinja.Environment {
-  let env = @minijinja.Environment::new()
+  let env = @minijinja.Environment()
   @contrib.add_to_environment(env)
   env
 }
