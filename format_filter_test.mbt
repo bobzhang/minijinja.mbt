@@ -1,5 +1,5 @@
 // Ported from minijinja/tests/test_format_filter.rs by
-// scripts/port_format_tests.py.
+// scripts/port_format_tests.mbtx.
 
 ///|
 fn fv(val : @minijinja.Value, spec : String) -> String raise {
