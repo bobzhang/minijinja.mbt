@@ -1,0 +1,496 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+// Translates tests/test_format_filter.rs into MoonBit tests (one-off helper).
+
+///|
+let values : Map[String, String] = {
+  "PI": "@minijinja.Value::from_double(3.141592653589793)",
+  "f64::NAN": "@minijinja.Value::from_double(0.0 / 0.0)",
+  "f64::INFINITY": "@minijinja.Value::from_double(1.0 / 0.0)",
+  "f64::NEG_INFINITY": "@minijinja.Value::from_double(-1.0 / 0.0)",
+  "f64::MIN": "@minijinja.Value::from_double(-1.7976931348623157e308)",
+  "f64::MAX": "@minijinja.Value::from_double(1.7976931348623157e308)",
+  "f64::MIN_POSITIVE": "@minijinja.Value::from_double(2.2250738585072014e-308)",
+  "f32::MIN": "@minijinja.Value::from_double(-3.4028234663852886e38)",
+  "f32::MAX": "@minijinja.Value::from_double(3.4028234663852886e38)",
+  "f32::MIN_POSITIVE": "@minijinja.Value::from_double(1.1754943508222875e-38)",
+  "u64::MAX": "@minijinja.Value::from_uint64(0xFFFFFFFFFFFFFFFFUL)",
+  "u64::MAX as u128 + 1": "@minijinja.Value::from_bigint(18446744073709551616N)",
+  "i64::MAX": "@minijinja.Value::from_int64(0x7FFFFFFFFFFFFFFFL)",
+  "i64::MIN": "@minijinja.Value::from_int64(-0x7FFFFFFFFFFFFFFFL - 1L)",
+  "i64::MIN as i128 - 1": "@minijinja.Value::from_bigint(-9223372036854775809N)",
+  "i32::MAX": "@minijinja.Value::from_int(2147483647)",
+  "i32::MAX - 1": "@minijinja.Value::from_int(2147483646)",
+  "i128::MAX": "@minijinja.Value::from_bigint(170141183460469231731687303715884105727N)",
+  "u128::MIN": "@minijinja.Value::from_bigint(0N)",
+  "true": "@minijinja.Value::from_bool(true)",
+  "false": "@minijinja.Value::from_bool(false)",
+  "1.0 / 5.0": "@minijinja.Value::from_double(1.0 / 5.0)",
+  "1.0 / 3.0": "@minijinja.Value::from_double(1.0 / 3.0)",
+}
+
+///|
+fn is_ascii_digit(u : UInt16) -> Bool {
+  u >= '0'.to_int().to_uint16() && u <= '9'.to_int().to_uint16()
+}
+
+///|
+fn is_octal_digit(u : UInt16) -> Bool {
+  u >= '0'.to_int().to_uint16() && u <= '7'.to_int().to_uint16()
+}
+
+///|
+fn is_lower_hex_digit(u : UInt16) -> Bool {
+  is_ascii_digit(u) ||
+  (u >= 'a'.to_int().to_uint16() && u <= 'f'.to_int().to_uint16())
+}
+
+///|
+fn is_word_codeunit(u : UInt16) -> Bool {
+  is_ascii_digit(u) ||
+  (u >= 'a'.to_int().to_uint16() && u <= 'z'.to_int().to_uint16()) ||
+  (u >= 'A'.to_int().to_uint16() && u <= 'Z'.to_int().to_uint16()) ||
+  u == '_'.to_int().to_uint16()
+}
+
+///|
+fn is_ws(u : UInt16) -> Bool {
+  u == ' '.to_int().to_uint16() ||
+  u == '\t'.to_int().to_uint16() ||
+  u == '\n'.to_int().to_uint16() ||
+  u == '\r'.to_int().to_uint16()
+}
+
+///|
+fn all_units(s : StringView, pred : (UInt16) -> Bool) -> Bool {
+  if s.is_empty() {
+    return false
+  }
+  for i = 0; i < s.length(); i = i + 1 {
+    if !pred(s[i]) {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn conv_value(raw : StringView) -> String? raise {
+  let v = raw.trim().to_owned()
+  match values.get(v) {
+    Some(mapped) => return Some(mapped)
+    None => ()
+  }
+  if v.has_prefix("\"") {
+    return Some("@minijinja.Value::from_string(\{v})")
+  }
+  let v2 = v
+    .replace_all(old="_f64", new="")
+    .replace_all(old="_u8", new="")
+    .replace_all(old="_i8", new="")
+  let neg = v2.has_prefix("-")
+  let unsigned : StringView = if neg { v2[1:] } else { v2[:] }
+  if unsigned.has_prefix("0o") && all_units(unsigned[2:], is_octal_digit) {
+    let n = @string.parse_int64(unsigned[2:], radix=8)
+    let sign = if neg { "-" } else { "" }
+    return Some("@minijinja.Value::from_int(\{sign}\{n})")
+  }
+  if unsigned.has_prefix("0x") && all_units(unsigned[2:], is_lower_hex_digit) {
+    let n = @string.parse_int64(unsigned[2:], radix=16)
+    let sign = if neg { "-" } else { "" }
+    return Some("@minijinja.Value::from_int(\{sign}\{n})")
+  }
+  if all_units(unsigned, is_ascii_digit) {
+    return Some("@minijinja.Value::from_int(\{v2})")
+  }
+  match unsigned.find(".") {
+    Some(dot) => {
+      let int_part = unsigned[:dot]
+      let frac_part = unsigned[dot + 1:]
+      if all_units(int_part, is_ascii_digit) &&
+        (frac_part.is_empty() || all_units(frac_part, is_ascii_digit)) {
+        let fixed = if v2.has_suffix(".") { "\{v2}0" } else { v2 }
+        return Some("@minijinja.Value::from_double(\{fixed})")
+      }
+    }
+    None => ()
+  }
+  None
+}
+
+///|
+fn mbt_str(s : StringView) -> String {
+  // Rust string literal -> MoonBit string literal
+  s
+  .to_owned()
+  .replace_all(old="\\x01", new="\\u{1}")
+  .replace_all(old="\\x00", new="\\u{0}")
+}
+
+///|
+fn skip_ws(s : StringView, start : Int32) -> Int32 {
+  let mut i = start
+  while i < s.length() && is_ws(s[i]) {
+    i += 1
+  }
+  i
+}
+
+///|
+/// Scans a double-quoted Rust string literal starting at `start`.
+/// Returns the exclusive end index after the closing quote, or -1 if invalid.
+fn scan_string_literal(s : StringView, start : Int32) -> Int32 {
+  let quote = '"'.to_int().to_uint16()
+  let backslash = '\\'.to_int().to_uint16()
+  if start >= s.length() || s[start] != quote {
+    return -1
+  }
+  let mut i = start + 1
+  while i < s.length() {
+    let ch = s[i]
+    if ch == backslash {
+      i += 2
+    } else if ch == quote {
+      return i + 1
+    } else {
+      i += 1
+    }
+  }
+  -1
+}
+
+///|
+fn is_complete_string_literal(s : StringView) -> Bool {
+  !s.is_empty() && scan_string_literal(s, 0) == s.length()
+}
+
+///|
+fn is_simple_string_literal(s : StringView) -> Bool {
+  let quote = '"'.to_int().to_uint16()
+  if s.length() < 2 || s[0] != quote || s[s.length() - 1] != quote {
+    return false
+  }
+  for i = 1; i < s.length() - 1; i = i + 1 {
+    if s[i] == quote {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn find_from(
+  haystack : StringView,
+  needle : StringView,
+  start : Int32,
+) -> Int32? {
+  if start >= haystack.length() {
+    return None
+  }
+  match haystack[start:].find(needle) {
+    Some(offset) => Some(start + offset)
+    None => None
+  }
+}
+
+///|
+/// Parses `format_val(&env, <arg>, "<spec>")` -> Some((arg, spec))
+fn parse_format_val(call : StringView) -> (StringView, StringView)? {
+  let prefix = "format_val(&env,"
+  if !call.has_prefix(prefix) || !call.has_suffix(")") {
+    return None
+  }
+  let inner = call[prefix.length():call.length() - 1]
+  // Find the last comma outside string literals
+  let mut i : Int32 = 0
+  let mut last_comma : Int32 = -1
+  let quote = '"'.to_int().to_uint16()
+  let comma = ','.to_int().to_uint16()
+  while i < inner.length() {
+    if inner[i] == quote {
+      let end = scan_string_literal(inner, i)
+      if end < 0 {
+        return None
+      }
+      i = end
+    } else {
+      if inner[i] == comma {
+        last_comma = i
+      }
+      i += 1
+    }
+  }
+  if last_comma < 0 {
+    return None
+  }
+  let val_part = inner[:last_comma].trim()
+  let spec_part = inner[last_comma + 1:].trim()
+  if !is_simple_string_literal(spec_part) {
+    return None
+  }
+  Some((val_part, spec_part))
+}
+
+///|
+/// Parses `eval_expr(&env, "<expr>")` -> Some(expr)
+fn parse_eval_expr(call : StringView) -> StringView? {
+  let prefix = "eval_expr(&env,"
+  if !call.has_prefix(prefix) || !call.has_suffix(")") {
+    return None
+  }
+  let expr = call[prefix.length():call.length() - 1].trim()
+  if is_complete_string_literal(expr) {
+    Some(expr)
+  } else {
+    None
+  }
+}
+
+///|
+fn extract_assert_eqs(body : StringView) -> Array[(StringView, StringView)] {
+  let out : Array[(StringView, StringView)] = []
+  let quote = '"'.to_int().to_uint16()
+  let lparen = '('.to_int().to_uint16()
+  let rparen = ')'.to_int().to_uint16()
+  let comma = ','.to_int().to_uint16()
+  let semi = ';'.to_int().to_uint16()
+  let mut pos : Int32 = 0
+  while true {
+    match find_from(body, "assert_eq!(", pos) {
+      None => break
+      Some(idx) => {
+        let content_start = idx + 11
+        let mut i = content_start
+        let mut depth : Int32 = 1
+        let mut last_top_comma : Int32 = -1
+        let mut close_idx : Int32 = -1
+        while i < body.length() {
+          let ch = body[i]
+          if ch == quote {
+            let end = scan_string_literal(body, i)
+            if end < 0 {
+              break
+            }
+            i = end
+            continue
+          } else if ch == lparen {
+            depth += 1
+          } else if ch == rparen {
+            depth -= 1
+            if depth == 0 {
+              close_idx = i
+              break
+            }
+          } else if ch == comma && depth == 1 {
+            last_top_comma = i
+          }
+          i += 1
+        }
+        if close_idx > 0 &&
+          close_idx + 1 < body.length() &&
+          body[close_idx + 1] == semi &&
+          last_top_comma > content_start {
+          let call = body[content_start:last_top_comma].trim()
+          let expected = body[last_top_comma + 1:close_idx].trim()
+          if is_complete_string_literal(expected) {
+            out.push((call, expected))
+            pos = close_idx + 2
+            continue
+          }
+        }
+        pos = content_start
+      }
+    }
+  }
+  out
+}
+
+///|
+fn extract_assert_errs(body : StringView) -> Array[(StringView, StringView)] {
+  let out : Array[(StringView, StringView)] = []
+  let mut pos : Int32 = 0
+  while true {
+    match find_from(body, "assert!(", pos) {
+      None => break
+      Some(idx) => {
+        let mut i = skip_ws(body, idx + 8)
+        let eval_prefix = "eval_err_expr("
+        if i + eval_prefix.length() > body.length() ||
+          body[i:i + eval_prefix.length()] != eval_prefix {
+          pos = idx + 8
+          continue
+        }
+        i += eval_prefix.length()
+        let expr_start = i
+        let expr_end = scan_string_literal(body, expr_start)
+        if expr_end < 0 ||
+          expr_end >= body.length() ||
+          body[expr_end] != ')'.to_int().to_uint16() {
+          pos = idx + 8
+          continue
+        }
+        let expr = body[expr_start:expr_end]
+        i = skip_ws(body, expr_end + 1)
+        let contains_prefix = ".contains("
+        if i + contains_prefix.length() > body.length() ||
+          body[i:i + contains_prefix.length()] != contains_prefix {
+          pos = idx + 8
+          continue
+        }
+        i += contains_prefix.length()
+        let needle_start = i
+        let needle_end = scan_string_literal(body, needle_start)
+        if needle_end < 0 ||
+          needle_end >= body.length() ||
+          body[needle_end] != ')'.to_int().to_uint16() {
+          pos = idx + 8
+          continue
+        }
+        let needle = body[needle_start:needle_end]
+        i = skip_ws(body, needle_end + 1)
+        if i + 2 <= body.length() && body[i:i + 2] == ");" {
+          out.push((expr, needle))
+          pos = i + 2
+        } else {
+          pos = idx + 8
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+fn extract_tests(src : StringView) -> Array[(String, StringView)] {
+  let tests : Array[(String, StringView)] = []
+  let mut pos : Int32 = 0
+  while true {
+    match find_from(src, "fn test_", pos) {
+      None => break
+      Some(idx) => {
+        let name_start = idx + 3
+        let mut i = name_start + 5
+        while i < src.length() && is_word_codeunit(src[i]) {
+          i += 1
+        }
+        let sig_tail = "() {"
+        if i + sig_tail.length() > src.length() ||
+          src[i:i + sig_tail.length()] != sig_tail {
+          pos = name_start
+          continue
+        }
+        let name = src[name_start:i].to_owned()
+        let body_start = i + sig_tail.length()
+        match find_from(src, "\n}", body_start) {
+          None => break
+          Some(body_end) => {
+            tests.push((name, src[body_start:body_end]))
+            pos = body_end + 2
+          }
+        }
+      }
+    }
+  }
+  tests
+}
+
+///|
+let header : String =
+  #|// Ported from minijinja/tests/test_format_filter.rs by
+  #|// scripts/port_format_tests.mbtx.
+  #|
+  #|///|
+  #|fn fv(val : @minijinja.Value, spec : String) -> String raise {
+  #|  let env = @minijinja.Environment()
+  #|  let expr = env.compile_expression("'%\{spec}' | format(val)")
+  #|  expr.eval(@minijinja.Value::from_pairs([("val", val)])).to_string()
+  #|}
+  #|
+  #|///|
+  #|fn ee(expr : String) -> String raise {
+  #|  let env = @minijinja.Environment()
+  #|  env.compile_expression(expr).eval(@minijinja.Value::from_pairs([])).to_string()
+  #|}
+  #|
+  #|///|
+  #|fn eerr(expr : String) -> String raise {
+  #|  let env = @minijinja.Environment()
+  #|  let e = env.compile_expression(expr)
+  #|  try e.eval(@minijinja.Value::from_pairs([])) catch {
+  #|    err => return err.to_string()
+  #|  } noraise {
+  #|    _ => fail("expected an error")
+  #|  }
+  #|}
+  #|
+  #|
+
+///|
+fn main {
+  let args = @env.args()
+  let src_path = if args.length() > 1 {
+    args[1]
+  } else {
+    ".repos/minijinja/minijinja/tests/test_format_filter.rs"
+  }
+  let dst_path = if args.length() > 2 {
+    args[2]
+  } else {
+    "format_filter_test.mbt"
+  }
+  let src = @fs.read_text(src_path)
+  let out = StringBuilder()
+  out.write_string(header)
+  for pair in extract_tests(src[:]) {
+    let (name, body) = pair
+    let lines : Array[String] = []
+    for item in extract_assert_eqs(body) {
+      let (call, expected) = item
+      match parse_format_val(call) {
+        Some((val_raw, spec)) =>
+          match conv_value(val_raw) {
+            Some(val) =>
+              lines.push(
+                "  assert_eq(fv(\{val}, \{spec}), \{mbt_str(expected)})",
+              )
+            None => eprintln("skip \{name}: \{call}")
+          }
+        None =>
+          match parse_eval_expr(call) {
+            Some(expr) =>
+              lines.push(
+                "  assert_eq(ee(\{mbt_str(expr)}), \{mbt_str(expected)})",
+              )
+            None => eprintln("skip \{name}: \{call}")
+          }
+      }
+    }
+    for item in extract_assert_errs(body) {
+      let (expr, needle) = item
+      lines.push("  assert_true(eerr(\{expr}).contains(\{needle}))")
+    }
+    if !lines.is_empty() {
+      let test_name = if name.has_prefix("test_format_") {
+        name[12:].to_owned()
+      } else {
+        name
+      }
+      out.write_string("///|\n")
+      out.write_string("test \"format filter: \{test_name}\" {\n")
+      for line in lines {
+        out.write_string("\{line}\n")
+      }
+      out.write_string("}\n\n")
+    }
+  }
+  @fs.write_text(
+    dst_path,
+    out.to_string().trim_end(chars="\n").to_owned() + "\n",
+  )
+}

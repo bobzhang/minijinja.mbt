@@ -1,0 +1,451 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+// Generates internal/unicode/tables.mbt from the Unicode Character Database.
+//
+// The tables follow the Unicode version used by Rust's standard library (and
+// the `unicode-ident` crate) that upstream MiniJinja is built with, so that
+// the port matches Rust's behavior:
+//
+// * XID_Start / XID_Continue (`unicode-ident`), Uppercase / Lowercase / Cased /
+//   Case_Ignorable / Alphabetic / Grapheme_Extend from DerivedCoreProperties.txt
+// * White_Space from PropList.txt (`char::is_whitespace`)
+// * general categories from UnicodeData.txt (letters, numbers and the
+//   "printable" set of `char::escape_debug`)
+// * full case mappings (`str::to_uppercase` / `str::to_lowercase`) from
+//   UnicodeData.txt and the unconditional entries of SpecialCasing.txt
+// * full case folding (C + F) from CaseFolding.txt
+//
+// The UCD files are read from `$UCD_DIR` when set and otherwise downloaded from
+// unicode.org into `_build/ucd/<version>/`.
+
+///|
+const MAX_CODEPOINT : Int32 = 0x110000
+
+///|
+let ucd_files : FixedArray[String] = [
+  "UnicodeData.txt", "SpecialCasing.txt", "CaseFolding.txt", "DerivedCoreProperties.txt",
+  "PropList.txt",
+]
+
+///|
+fn resolve_proxy() -> @http.Proxy? {
+  for name in ["HTTPS_PROXY", "https_proxy"] {
+    match @env.get_env_var(name) {
+      Some(url) if !url.is_empty() => return Some(@http.Proxy(url))
+      _ => ()
+    }
+  }
+  None
+}
+
+///|
+async fn ucd_dir(unicode_version : String) -> String {
+  let d = match @env.get_env_var("UCD_DIR") {
+    Some(v) if !v.is_empty() => v
+    _ => "_build/ucd/\{unicode_version}"
+  }
+  @fs.mkdir(d, recursive=true, allow_existing=true)
+  let proxy = resolve_proxy()
+  for name in ucd_files {
+    let path = (@path.Path(d) / @path.Path(name)).to_string()
+    if !@fs.exists(path) {
+      let url = "https://www.unicode.org/Public/\{unicode_version}/ucd/\{name}"
+      eprintln("downloading \{url}")
+      let (resp, body) = @http.get(url, proxy?)
+      if resp.code != 200 {
+        fail("failed to download \{url}: HTTP \{resp.code} \{resp.reason}")
+      }
+      @fs.write_binary(path, body.binary())
+    }
+  }
+  d
+}
+
+///|
+async fn read_lines(dir : String, name : String) -> Array[Array[String]] {
+  let path = (@path.Path(dir) / @path.Path(name)).to_string()
+  let text = @fs.read_text(path)
+  let result : Array[Array[String]] = []
+  for raw_line in text.split("\n") {
+    let no_comment = match raw_line.find("#") {
+      Some(idx) => raw_line[:idx]
+      None => raw_line
+    }
+    let line = no_comment.trim()
+    if line.is_empty() {
+      continue
+    }
+    let fields : Array[String] = []
+    for part in line.split(";") {
+      fields.push(part.trim().to_owned())
+    }
+    result.push(fields)
+  }
+  result
+}
+
+///|
+fn parse_hex(s : StringView) -> Int32 raise {
+  @string.parse_int(s, radix=16)
+}
+
+///|
+fn parse_hex_list(s : StringView) -> Array[Int32] raise {
+  let out : Array[Int32] = []
+  for part in s.split(" ") {
+    let tok = part.trim()
+    if !tok.is_empty() {
+      out.push(parse_hex(tok))
+    }
+  }
+  out
+}
+
+///|
+fn parse_range(s : StringView) -> (Int32, Int32) raise {
+  match s.find("..") {
+    Some(idx) => (parse_hex(s[:idx]), parse_hex(s[idx + 2:]))
+    None => {
+      let cp = parse_hex(s)
+      (cp, cp)
+    }
+  }
+}
+
+///|
+async fn properties(
+  dir : String,
+  name : String,
+) -> Map[String, Array[(Int32, Int32)]] {
+  let props : Map[String, Array[(Int32, Int32)]] = Map([])
+  for fields in read_lines(dir, name) {
+    let prop = fields[1]
+    let r = parse_range(fields[0])
+    match props.get(prop) {
+      Some(arr) => arr.push(r)
+      None => props[prop] = [r]
+    }
+  }
+  props
+}
+
+///|
+fn normalize_ranges(raw : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
+  let filtered : Array[(Int32, Int32)] = []
+  for pair in raw {
+    let (a, b) = pair
+    if b < 0xD800 || a > 0xDFFF {
+      filtered.push((a, b))
+    } else if a < 0xD800 && b > 0xDFFF {
+      filtered.push((a, 0xD7FF))
+      filtered.push((0xE000, b))
+    } else if a < 0xD800 {
+      filtered.push((a, 0xD7FF))
+    } else if b > 0xDFFF {
+      filtered.push((0xE000, b))
+    }
+  }
+  filtered.sort_by((x, y) => {
+    if x.0 != y.0 {
+      x.0.compare(y.0)
+    } else {
+      x.1.compare(y.1)
+    }
+  })
+  let merged : Array[(Int32, Int32)] = []
+  for pair in filtered {
+    let (a, b) = pair
+    if merged.is_empty() {
+      merged.push((a, b))
+    } else {
+      let last_idx = merged.length() - 1
+      let (cur_a, cur_b) = merged[last_idx]
+      if a <= cur_b + 1 {
+        let next_b = if b > cur_b { b } else { cur_b }
+        merged[last_idx] = (cur_a, next_b)
+      } else {
+        merged.push((a, b))
+      }
+    }
+  }
+  merged
+}
+
+///|
+async fn unicode_data(
+  dir : String,
+) -> (FixedArray[String], Map[Int32, Array[Int32]], Map[Int32, Array[Int32]]) {
+  let category : FixedArray[String] = FixedArray::make(MAX_CODEPOINT, "")
+  let upper : Map[Int32, Array[Int32]] = Map([])
+  let lower : Map[Int32, Array[Int32]] = Map([])
+  let mut first : Int32 = 0
+  let path = (@path.Path(dir) / @path.Path("UnicodeData.txt")).to_string()
+  let text = @fs.read_text(path)
+  for raw_line in text.split("\n") {
+    let line = raw_line.trim_end(chars="\r")
+    if line.is_empty() {
+      continue
+    }
+    let fields : Array[StringView] = []
+    for part in line.split(";") {
+      fields.push(part)
+    }
+    let cp = parse_hex(fields[0])
+    let name = fields[1]
+    let cat = fields[2].to_owned()
+    if name.has_suffix(", First>") {
+      first = cp
+      continue
+    }
+    if name.has_suffix(", Last>") {
+      for x = first; x <= cp; x = x + 1 {
+        category[x] = cat
+      }
+      continue
+    }
+    category[cp] = cat
+    if !fields[12].is_empty() {
+      upper[cp] = [parse_hex(fields[12])]
+    }
+    if !fields[13].is_empty() {
+      lower[cp] = [parse_hex(fields[13])]
+    }
+  }
+  (category, upper, lower)
+}
+
+///|
+async fn special_casing(
+  dir : String,
+  upper : Map[Int32, Array[Int32]],
+  lower : Map[Int32, Array[Int32]],
+) -> Unit {
+  for fields in read_lines(dir, "SpecialCasing.txt") {
+    // fields: code; lower; title; upper; (condition_list;)
+    if fields.length() > 4 && !fields[4].is_empty() {
+      continue // conditional (language or context sensitive)
+    }
+    let cp = parse_hex(fields[0])
+    let lo = parse_hex_list(fields[1])
+    let up = parse_hex_list(fields[3])
+    if lo != [cp] {
+      lower[cp] = lo
+    } else {
+      lower.remove(cp)
+    }
+    if up != [cp] {
+      upper[cp] = up
+    } else {
+      upper.remove(cp)
+    }
+  }
+}
+
+///|
+async fn case_folding(dir : String) -> Map[Int32, Array[Int32]] {
+  let fold : Map[Int32, Array[Int32]] = Map([])
+  for fields in read_lines(dir, "CaseFolding.txt") {
+    let status = fields[1]
+    if status == "C" || status == "F" {
+      fold[parse_hex(fields[0])] = parse_hex_list(fields[2])
+    }
+  }
+  fold
+}
+
+///|
+fn ranges_from_predicate(pred : (Int32) -> Bool) -> Array[(Int32, Int32)] {
+  let out : Array[(Int32, Int32)] = []
+  let mut start : Int32 = -1
+  let mut prev : Int32 = -1
+  for cp = 0; cp < MAX_CODEPOINT; cp = cp + 1 {
+    if cp >= 0xD800 && cp <= 0xDFFF {
+      continue
+    }
+    if !pred(cp) {
+      continue
+    }
+    if start < 0 {
+      start = cp
+      prev = cp
+    } else if cp == prev + 1 {
+      prev = cp
+    } else {
+      out.push((start, prev))
+      start = cp
+      prev = cp
+    }
+  }
+  if start >= 0 {
+    out.push((start, prev))
+  }
+  out
+}
+
+///|
+fn emit_ranges(
+  out : StringBuilder,
+  name : String,
+  ranges : Array[(Int32, Int32)],
+) -> Unit {
+  out.write_string("///|\n")
+  out.write_string("let \{name} : FixedArray[Int32] = [\n")
+  for pair in ranges {
+    let (a, b) = pair
+    out.write_string(
+      "  0x\{a.to_string(radix=16)}, 0x\{b.to_string(radix=16)},\n",
+    )
+  }
+  out.write_string("]\n\n")
+}
+
+///|
+fn emit_mapping(
+  out : StringBuilder,
+  name : String,
+  mapping : Map[Int32, Array[Int32]],
+) -> Unit {
+  let keys : Array[Int32] = []
+  for cp, _ in mapping {
+    keys.push(cp)
+  }
+  keys.sort()
+  let single : Array[(Int32, Int32)] = []
+  let multi : Array[(Int32, Array[Int32])] = []
+  for cp in keys {
+    let m = mapping[cp]
+    if m == [cp] {
+      continue
+    }
+    if m.length() == 1 {
+      single.push((cp, m[0]))
+    } else {
+      multi.push((cp, m))
+    }
+  }
+  out.write_string("///|\n")
+  out.write_string("let \{name}_single : FixedArray[Int32] = [\n")
+  for pair in single {
+    let (a, b) = pair
+    out.write_string(
+      "  0x\{a.to_string(radix=16)}, 0x\{b.to_string(radix=16)},\n",
+    )
+  }
+  out.write_string("]\n\n")
+  out.write_string("///|\n")
+  out.write_string("let \{name}_multi_keys : FixedArray[Int32] = [\n")
+  for entry in multi {
+    out.write_string("  0x\{entry.0.to_string(radix=16)},\n")
+  }
+  out.write_string("]\n\n")
+  out.write_string("///|\n")
+  out.write_string("let \{name}_multi_values : FixedArray[String] = [\n")
+  for entry in multi {
+    out.write_string("  \"")
+    for x in entry.1 {
+      out.write_string("\\u{\{x.to_string(radix=16)}}")
+    }
+    out.write_string("\",\n")
+  }
+  out.write_string("]\n\n")
+}
+
+///|
+fn is_letter_category(cat : String) -> Bool {
+  cat == "Lu" || cat == "Ll" || cat == "Lt" || cat == "Lm" || cat == "Lo"
+}
+
+///|
+fn is_numeric_category(cat : String) -> Bool {
+  cat == "Nd" || cat == "Nl" || cat == "No"
+}
+
+///|
+fn is_non_printable_category(cat : String) -> Bool {
+  cat == "Cc" ||
+  cat == "Cf" ||
+  cat == "Cs" ||
+  cat == "Co" ||
+  cat == "Zl" ||
+  cat == "Zp" ||
+  cat == "Zs"
+}
+
+///|
+fn main {
+  let unicode_version = match @env.get_env_var("UCD_VERSION") {
+    Some(v) if !v.is_empty() => v
+    _ => "16.0.0"
+  }
+  let d = ucd_dir(unicode_version)
+  let (category, upper, lower) = unicode_data(d)
+  special_casing(d, upper, lower)
+  let fold = case_folding(d)
+  let derived = properties(d, "DerivedCoreProperties.txt")
+  let proplist = properties(d, "PropList.txt")
+
+  let letter = ranges_from_predicate(cp => is_letter_category(category[cp]))
+  let numeric = ranges_from_predicate(cp => is_numeric_category(category[cp]))
+  // Rust's `core::unicode::printable`: everything except these categories
+  // (unassigned code points are Cn) is printable, plus the space.
+  let printable = ranges_from_predicate(cp => {
+    cp == 0x20 ||
+    (!category[cp].is_empty() && !is_non_printable_category(category[cp]))
+  })
+
+  let out = StringBuilder()
+  out.write_string(
+    "// Code generated by scripts/gen_unicode_tables.mbtx; DO NOT EDIT.\n",
+  )
+  out.write_string("// Unicode version: \{unicode_version}\n\n")
+  emit_ranges(out, "xid_start_table", normalize_ranges(derived["XID_Start"]))
+  emit_ranges(
+    out,
+    "xid_continue_table",
+    normalize_ranges(derived["XID_Continue"]),
+  )
+  emit_ranges(out, "uppercase_table", normalize_ranges(derived["Uppercase"]))
+  emit_ranges(out, "lowercase_table", normalize_ranges(derived["Lowercase"]))
+  emit_ranges(out, "cased_table", normalize_ranges(derived["Cased"]))
+  emit_ranges(
+    out,
+    "case_ignorable_table",
+    normalize_ranges(derived["Case_Ignorable"]),
+  )
+  emit_ranges(out, "alphabetic_table", normalize_ranges(derived["Alphabetic"]))
+  emit_ranges(
+    out,
+    "grapheme_extend_table",
+    normalize_ranges(derived["Grapheme_Extend"]),
+  )
+  // unicode_categories' `is_letter`: general category L*
+  emit_ranges(out, "letter_table", letter)
+  // Rust's `char::is_numeric`: general category Nd, Nl or No
+  emit_ranges(out, "numeric_table", numeric)
+  emit_ranges(
+    out,
+    "white_space_table",
+    normalize_ranges(proplist["White_Space"]),
+  )
+  emit_ranges(out, "printable_table", printable)
+  emit_mapping(out, "upper", upper)
+  // U+0130 lowercases to "i̇" like Rust; final sigma is handled by the caller
+  emit_mapping(out, "lower", lower)
+  emit_mapping(out, "fold", fold)
+
+  let args = @env.args()
+  let path = if args.length() > 1 {
+    args[1]
+  } else {
+    "internal/unicode/tables.mbt"
+  }
+  @fs.write_text(path, out.to_string().trim_end(chars="\n").to_owned() + "\n")
+}
