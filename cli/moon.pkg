@@ -3,6 +3,7 @@ import {
   "bobzhang/minijinja/contrib",
   "bobzhang/minijinja/internal/rfmt",
   "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/encoding/utf8",

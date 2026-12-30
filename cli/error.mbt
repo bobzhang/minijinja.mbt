@@ -53,6 +53,8 @@ fn describe_error(err : Error) -> (String, Error?) {
     UsageError(msg) => (msg, None)
     @minijinja.TemplateError(_) as terr =>
       (terr.to_string(), terr.source().map(source => source))
+    @io.ReaderError::TransportError(inner, ..) => describe_error(inner)
+    @io.WriterError::TransportError(inner, ..) => describe_error(inner)
     @os_error.OsError(_) as err => (os_error_message(err), None)
     other => (other.to_string(), None)
   }
