@@ -1,7 +1,7 @@
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "bobzhang/minijinja/cli",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
 }
 

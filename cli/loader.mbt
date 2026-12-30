@@ -101,9 +101,8 @@ async fn FileLoader::fetch(self : FileLoader, io : Io, name : String) -> Unit {
       source => Loaded(source)
     }
   } else {
-    let bytes = @fs.read_file(name).binary() catch {
-      @os_error.OSError(_) as err if err.is_ENOENT() =>
-        return self.cache.set(name, Missing)
+    let bytes = @fs.read_binary(name) catch {
+      @os_error.OsError(NotFound, ..) => return self.cache.set(name, Missing)
       err =>
         return self.cache.set(
           name,

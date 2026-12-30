@@ -6,10 +6,10 @@ async fn main_async() -> Unit {
   let args = if args.length() > 0 { args[1:] } else { args[:] }
   let outcome = @cli.run(args)
   if outcome.stdout != "" {
-    @stdio.stdout.write(outcome.stdout)
+    @stdio.stdout.text.write(outcome.stdout)
   }
   if outcome.stderr != "" {
-    @stdio.stderr.write(outcome.stderr)
+    @stdio.stderr.text.write(outcome.stderr)
   }
   if outcome.exit_code != 0 {
     exit(outcome.exit_code)

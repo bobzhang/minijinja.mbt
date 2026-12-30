@@ -75,7 +75,7 @@ pub async fn run(
   }
   let read_stdin : async () -> Bytes = match stdin {
     Some(f) => f
-    None => () => @stdio.stdin.read_all().binary()
+    None => () => @stdio.stdin.read_all()
   }
   let io = {
     env_vars,
@@ -202,7 +202,7 @@ async fn write_output(io : Io, output : String, contents : String) -> Unit {
     raise fail_with("cannot write to root")
   }
   let tmp = path_join(parent, ".\{path_file_name(target)}.\{@env.now()}.tmp")
-  @fs.write_file(tmp, @utf8.encode(contents), create_mode=CreateOrTruncate) catch {
+  @fs.write_binary(tmp, @utf8.encode(contents), create_mode=CreateOrTruncate) catch {
     err => raise fail_with("unable to write output file '\{target}'", cause=err)
   }
   @fs.rename(tmp, target, replace=true) catch {
@@ -228,7 +228,7 @@ async fn load_data(
     }
     (contents, true)
   } else {
-    let contents = @fs.read_file(path_join(io.cwd, path)).binary() catch {
+    let contents = @fs.read_binary(path_join(io.cwd, path)) catch {
       err => raise fail_with("unable to read data file '\{path}'", cause=err)
     }
     (contents, false)

@@ -275,11 +275,11 @@ async test "output file" {
         #|----- stderr -----
       ),
     )
-    inspect(@utf8.decode(@fs.read_file(out).binary()), content="Hello World\n")
+    inspect(@utf8.decode(@fs.read_binary(out)), content="Hello World\n")
     // a failing render leaves the original file alone
     let rv = dir.run(["-t", "{{ fail(", "-o", out])
     assert_true(rv.has_prefix("success: false\nexit_code: 1\n"))
-    inspect(@utf8.decode(@fs.read_file(out).binary()), content="Hello World\n")
+    inspect(@utf8.decode(@fs.read_binary(out)), content="Hello World\n")
     // no temporary files are left behind
     assert_true(@fs.readdir(dir.path, include_hidden=true) == ["out.txt"])
   })
@@ -497,16 +497,16 @@ async test "environment configuration" {
 async test "includes and safe paths" {
   with_test_dir(dir => {
     @fs.mkdir("\{dir.path}/sub")
-    @fs.write_file(
+    @fs.write_text(
       "\{dir.path}/sub/layout.j2",
       "[{% block body %}{% endblock %}]",
     )
-    @fs.write_file("\{dir.path}/sub/part.j2", "part")
-    @fs.write_file(
+    @fs.write_text("\{dir.path}/sub/part.j2", "part")
+    @fs.write_text(
       "\{dir.path}/sub/page.j2",
       "{% extends 'layout.j2' %}{% block body %}{% include 'part.j2' %}|{% include '../top.j2' %}{% endblock %}",
     )
-    @fs.write_file("\{dir.path}/top.j2", "top")
+    @fs.write_text("\{dir.path}/top.j2", "top")
     inspect(
       dir.run(["sub/page.j2", "-n"]),
       content=(
@@ -518,7 +518,7 @@ async test "includes and safe paths" {
       ),
     )
     // ignore missing / choices see the files once they are loaded
-    @fs.write_file(
+    @fs.write_text(
       "\{dir.path}/choice.j2",
       "{% include ['sub/missing.j2', 'top.j2'] %}|{% include 'nope.j2' ignore missing %}|{% include ['top.j2', 'sub/part.j2'] %}",
     )
