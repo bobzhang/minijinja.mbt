@@ -13,7 +13,7 @@ priv struct TestDir {
 async fn with_test_dir(f : async (TestDir) -> Unit) -> Unit {
   let path = @fs.tmpdir(prefix="minijinja-cli-test-")
   let dir = { path, counter: 0, }
-  defer (@fs.rmdir(path, recursive=true) catch { _ => () })
+  defer (@fs.remove(path, recursive=true) catch { _ => () })
   f(dir)
 }
 
@@ -27,7 +27,7 @@ async fn TestDir::file(
 ) -> String {
   self.counter += 1
   let path = "\{self.path}/minijinja-testfile--\{self.counter}\{ext}"
-  @fs.write_file(path, @utf8.encode(contents), create_mode=CreateNew)
+  @fs.write_binary(path, @utf8.encode(contents), create_mode=CreateNew)
   path
 }
 

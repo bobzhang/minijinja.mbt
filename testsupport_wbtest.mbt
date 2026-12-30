@@ -1,8 +1,8 @@
 ///|
 #cfg(any(target="native", target="wasm"))
 async fn read_text(path : String) -> String {
-  let data = @fs.read_file(path)
-  @utf8.decode_lossy(data.binary())
+  let data = @fs.read_binary(path)
+  @utf8.decode_lossy(data)
 }
 
 ///|

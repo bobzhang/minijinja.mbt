@@ -11,8 +11,8 @@ warnings = "-implicit_impl_as_method"
 
 #cfg(any(target="native", target="wasm"))
 import {
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/json",
 } for "wbtest"
 

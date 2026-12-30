@@ -53,21 +53,20 @@ fn describe_error(err : Error) -> (String, Error?) {
     UsageError(msg) => (msg, None)
     @minijinja.TemplateError(_) as terr =>
       (terr.to_string(), terr.source().map(source => source))
-    @os_error.OSError(_) as err => (os_error_message(err), None)
+    @os_error.OsError(_) as err => (os_error_message(err), None)
     other => (other.to_string(), None)
   }
 }
 
 ///|
 /// Formats an OS error like Rust's `io::Error` (`<strerror> (os error N)`).
-fn os_error_message(err : @os_error.OSError) -> String {
-  let @os_error.OSError(errno, ..) = err
-  // `Show` renders as `OSError("<context>: <strerror>")`; keep the strerror
+fn os_error_message(err : @os_error.OsError) -> String {
+  let @os_error.OsError(_, raw_code~, ..) = err
+  // `Show` renders as `<context>: <strerror>`; keep the strerror
   let s = err.to_string()
-  let s = if s.has_suffix("\")") { s[:s.length() - 2].to_owned() } else { s }
   let msg = match s.rev_find(": ") {
     Some(idx) => s[idx + 2:].to_owned()
     None => s
   }
-  "\{msg} (os error \{errno})"
+  "\{msg} (os error \{raw_code})"
 }
